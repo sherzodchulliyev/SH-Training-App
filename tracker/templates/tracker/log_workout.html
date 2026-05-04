@@ -1,0 +1,279 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Log Workout - {{ workout.name }} - Training App{% endblock %}
+
+{% block extra_css %}
+<style>
+    .log-container {
+        max-width: 800px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 40px;
+        padding-bottom: 60px;
+    }
+
+    .page-header { margin-bottom: 8px; }
+    .page-title { font-size: 24px; font-weight: 600; color: #fff; }
+    .page-subtitle { font-size: 13px; color: var(--muted-grey); margin-top: 8px; }
+
+    .back-link {
+        display: inline-flex; align-items: center; gap: 8px;
+        color: var(--muted-grey); text-decoration: none; font-size: 13px;
+        margin-bottom: 16px; transition: color 0.2s;
+    }
+    .back-link:hover { color: #fff; }
+
+    /* --- Exercise Card --- */
+    .exercise-card-wrapper { position: relative; margin-top: 20px; }
+
+    .category-badge {
+        position: absolute; top: -14px; left: 24px;
+        background: var(--brand-red); color: #fff;
+        font-size: 10px; font-weight: 700;
+        padding: 4px 16px; border-radius: 4px 4px 0 0;
+        text-transform: uppercase; letter-spacing: 0.1em; z-index: 10;
+    }
+
+    .exercise-card {
+        background: var(--card-bg); border-radius: var(--card-radius);
+        border: 1px solid var(--border-color); padding: 24px; position: relative;
+    }
+
+    .exercise-header { margin-bottom: 24px; }
+    .exercise-name { font-size: 18px; font-weight: 600; color: #fff; display: flex; align-items: center; gap: 8px; }
+
+    .exercise-notes {
+        font-size: 12px; color: var(--muted-grey); margin-top: 8px; line-height: 1.5;
+    }
+
+    .info-icon {
+        width: 14px; height: 14px; border: 1px solid var(--muted-grey);
+        border-radius: 50%; display: flex; align-items: center; justify-content: center;
+        font-size: 9px; color: var(--muted-grey); cursor: pointer;
+        font-style: italic; font-family: serif;
+    }
+
+    /* --- Logging Rows --- */
+    .logging-table-header {
+        display: flex; align-items: center; padding: 0 12px 12px;
+        border-bottom: 1px solid var(--border-color); margin-bottom: 12px;
+    }
+
+    .col-set { width: 40px; text-align: center; font-size: 11px; color: var(--muted-grey); text-transform: uppercase; letter-spacing: 0.05em; }
+    .col-weight { flex: 1; text-align: center; font-size: 11px; color: var(--muted-grey); text-transform: uppercase; letter-spacing: 0.05em; }
+    .col-reps { flex: 1; text-align: center; font-size: 11px; color: var(--muted-grey); text-transform: uppercase; letter-spacing: 0.05em; }
+    .col-log { width: 60px; text-align: center; font-size: 11px; color: var(--muted-grey); text-transform: uppercase; letter-spacing: 0.05em; }
+
+    .logging-row {
+        display: flex; align-items: center; gap: 12px;
+        margin-bottom: 12px; transition: opacity 0.3s ease;
+    }
+    .logging-row.completed { opacity: 0.4; }
+
+    .set-label {
+        width: 40px; text-align: center; font-family: var(--font-data);
+        font-size: 13px; color: #5a8a87; font-weight: 500;
+    }
+
+    .input-box {
+        flex: 1; background: #0a1415; border: 1px solid #1a2f30;
+        border-radius: 6px; padding: 10px;
+        display: flex; align-items: center; justify-content: center;
+        transition: all 0.2s ease;
+    }
+    .input-box:focus-within { border-color: var(--brand-red); box-shadow: 0 0 8px rgba(242, 0, 0, 0.2); }
+
+    .input-field {
+        background: transparent; border: none; color: #fff;
+        font-family: var(--font-data); font-size: 14px;
+        text-align: center; width: 100%; outline: none;
+    }
+
+    .unit-label { font-size: 10px; color: #3d6b68; margin-left: 4px; font-weight: 600; }
+
+    .log-checkbox-container { width: 60px; display: flex; justify-content: center; }
+
+    .custom-checkbox {
+        width: 24px; height: 24px; border: 2px solid var(--success-green);
+        border-radius: 4px; cursor: pointer;
+        display: flex; align-items: center; justify-content: center;
+        transition: background 0.2s; position: relative;
+    }
+    .custom-checkbox.checked { background: var(--success-green); }
+    .custom-checkbox svg { width: 14px; height: 14px; stroke: #fff; display: none; }
+    .custom-checkbox.checked svg { display: block; }
+
+    /* Hidden checkbox for form submission */
+    .hidden-checkbox { display: none; }
+
+    .exercise-footer {
+        margin-top: 24px; display: flex; justify-content: space-between;
+        align-items: center; padding-top: 16px; border-top: 1px solid var(--border-color);
+    }
+    .set-info { font-size: 14px; color: #fff; }
+    .set-summary { font-size: 14px; color: var(--muted-grey); }
+
+    /* --- Action Button --- */
+    .finish-button-container { margin-top: 20px; }
+
+    .finish-workout-btn {
+        width: 100%; background: var(--success-green); color: #fff;
+        border: none; border-radius: 8px; padding: 16px;
+        font-size: 16px; font-weight: 600; cursor: pointer;
+        transition: all 0.2s ease; text-transform: none;
+    }
+    .finish-workout-btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
+    .finish-workout-btn:active { transform: translateY(0); }
+
+    /* Modal */
+    .modal-overlay {
+        position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+        background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(4px);
+        display: flex; align-items: center; justify-content: center;
+        opacity: 0; pointer-events: none; transition: opacity 0.25s; z-index: 9999;
+    }
+    .modal-overlay.active { opacity: 1; pointer-events: auto; }
+    .modal-card {
+        background: var(--card-bg); border: 1px solid var(--border-color);
+        border-radius: 12px; width: 100%; max-width: 420px; padding: 28px;
+        text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+        transform: translateY(20px); transition: transform 0.25s;
+    }
+    .modal-overlay.active .modal-card { transform: translateY(0); }
+    .modal-title { font-size: 18px; font-weight: 700; color: #fff; margin-bottom: 12px; }
+    .modal-description { font-size: 14px; color: var(--muted-grey); margin-bottom: 24px; line-height: 1.5; }
+    .modal-actions { display: flex; gap: 12px; justify-content: center; }
+    .modal-btn { flex: 1; padding: 12px 16px; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+    .modal-btn-cancel { background: #1a2f30; color: #fff; border: 1px solid var(--border-color); }
+    .modal-btn-cancel:hover { background: #233f40; }
+    .modal-btn-confirm { background: var(--brand-red); color: #fff; }
+    .modal-btn-confirm:hover { filter: brightness(1.1); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="log-container">
+    <div>
+        <a href="{% url 'programs:my_program' %}" class="back-link">← Back to My Program</a>
+        <div class="page-header">
+            <h1 class="page-title">Log Workout — {{ workout.name }}</h1>
+            <div class="page-subtitle">
+                Week {{ workout.week_number }} · {{ workout.get_day_name }}
+                {% if training_block %}· {{ training_block.split_type }} split{% endif %}
+            </div>
+        </div>
+    </div>
+
+    <form method="post" action="{% url 'tracker:log_workout' workout.pk %}" id="workout-form">
+        {% csrf_token %}
+
+        {% for card in exercise_cards %}
+        <div class="exercise-card-wrapper">
+            <div class="category-badge">{{ card.exercise.primary_muscle_group }}</div>
+            <div class="exercise-card">
+                <div class="exercise-header">
+                    <div class="exercise-name">{{ card.exercise.name }}</div>
+                    <p class="exercise-notes">
+                        <span class="info-icon" style="display:inline-flex; vertical-align:middle; margin-right:6px;">i</span>
+                        {{ card.exercise.primary_muscle_group }}{% if card.exercise.secondary_muscles %} · {{ card.exercise.secondary_muscles }}{% endif %}
+                        · {{ card.exercise.get_type_display }}
+                    </p>
+                </div>
+
+                <div class="logging-table-header">
+                    <div class="col-set">Set</div>
+                    <div class="col-weight">Weight</div>
+                    <div class="col-reps">Reps</div>
+                    <div class="col-log">Log</div>
+                </div>
+
+                {% for set in card.sets %}
+                <div class="logging-row" id="row-{{ card.exercise.id }}-{{ set.set_number }}">
+                    <div class="set-label">{{ set.set_number }}</div>
+                    <div class="input-box">
+                        <input type="text"
+                               class="input-field num-input"
+                               name="weight_{{ card.exercise.id }}_{{ set.set_number }}"
+                               value="{{ set.target_weight }}"
+                               placeholder="0">
+                        <span class="unit-label">KG</span>
+                    </div>
+                    <div class="input-box">
+                        <input type="text"
+                               class="input-field num-input"
+                               name="reps_{{ card.exercise.id }}_{{ set.set_number }}"
+                               value="{{ set.target_reps }}"
+                               placeholder="0">
+                    </div>
+                    <div class="log-checkbox-container">
+                        <input type="checkbox"
+                               class="hidden-checkbox"
+                               name="logged_{{ card.exercise.id }}_{{ set.set_number }}"
+                               id="cb-{{ card.exercise.id }}-{{ set.set_number }}">
+                        <div class="custom-checkbox"
+                             onclick="toggleLog('row-{{ card.exercise.id }}-{{ set.set_number }}', this, 'cb-{{ card.exercise.id }}-{{ set.set_number }}')">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+
+                <div class="exercise-footer">
+                    <div class="set-info">Sets:</div>
+                    <div class="set-summary">{{ card.workout_exercise.sets }} sets: {{ card.target_rep_range }} reps</div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+
+        <div class="finish-button-container">
+            <button type="button" class="finish-workout-btn" onclick="showModal()">Finish Workout</button>
+        </div>
+
+        <!-- Confirmation Modal -->
+        <div class="modal-overlay" id="confirm-modal">
+            <div class="modal-card">
+                <div class="modal-title">Finish Workout?</div>
+                <div class="modal-description">Are you sure you want to finish your workout? All logged sets will be saved.</div>
+                <div class="modal-actions">
+                    <button type="button" class="modal-btn modal-btn-cancel" onclick="closeModal()">Cancel</button>
+                    <button type="submit" class="modal-btn modal-btn-confirm">Yes, Finish</button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function toggleLog(rowId, checkbox, cbId) {
+        const row = document.getElementById(rowId);
+        const hidden = document.getElementById(cbId);
+        checkbox.classList.toggle('checked');
+        row.classList.toggle('completed');
+        hidden.checked = checkbox.classList.contains('checked');
+    }
+
+    // Numerical-only inputs
+    document.querySelectorAll('.num-input').forEach(input => {
+        input.addEventListener('input', function(e) {
+            this.value = this.value.replace(/[^0-9.]/g, '');
+        });
+    });
+
+    const modal = document.getElementById('confirm-modal');
+
+    function showModal() {
+        modal.classList.add('active');
+    }
+
+    function closeModal() {
+        modal.classList.remove('active');
+    }
+</script>
+{% endblock %}

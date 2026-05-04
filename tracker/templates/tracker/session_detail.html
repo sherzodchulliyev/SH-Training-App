@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Session Detail - Training App{% endblock %}
+
+{% block extra_css %}
+<style>
+  .detail-container { max-width: 900px; margin: 0 auto; }
+
+  .back-link {
+    display: inline-flex; align-items: center; gap: 8px;
+    color: var(--muted-grey); text-decoration: none; font-size: 13px;
+    margin-bottom: 24px; transition: color 0.2s;
+  }
+  .back-link:hover { color: #fff; }
+
+  .session-header-card {
+    background: var(--card-bg); border: 1px solid var(--border-color);
+    border-radius: 10px; padding: 24px; margin-bottom: 24px;
+  }
+
+  .session-badges { display: flex; gap: 8px; margin-bottom: 12px; }
+  .badge {
+    padding: 4px 8px; border-radius: 4px; font-size: 10px;
+    font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;
+  }
+  .badge-date { background: #1a2f30; color: #898989; border: 1px solid #2a4a49; }
+  .badge-complete { background: #0d2e1a; color: var(--success-green); border: 1px solid #164a2a; }
+  .badge-pr { background: #2a0000; color: var(--brand-red); border: 1px solid #3a0000; }
+
+  .session-title { font-size: 24px; font-weight: 600; color: #fff; margin-bottom: 8px; }
+  .session-meta { display: flex; gap: 16px; font-size: 12px; color: var(--muted-grey); }
+
+  .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+  .stat-card {
+    background: var(--card-bg); border: 1px solid var(--border-color);
+    border-radius: 10px; padding: 16px 18px; text-align: center;
+  }
+  .stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted-grey); margin-bottom: 6px; }
+  .stat-value { font-family: var(--font-data); font-size: 22px; font-weight: 700; color: #e8f4f2; }
+  .stat-value.red { color: var(--brand-red); }
+
+  .exercise-section {
+    background: var(--card-bg); border: 1px solid var(--border-color);
+    border-radius: 10px; padding: 20px; margin-bottom: 16px;
+  }
+  .exercise-title { font-size: 14px; font-weight: 500; color: #d8efed; margin-bottom: 12px; }
+  .exercise-type { font-size: 10px; color: #5a8a87; margin-left: 8px; }
+
+  .sets-table { width: 100%; border-collapse: collapse; }
+  .sets-table th {
+    font-size: 9px; text-transform: uppercase; letter-spacing: 0.07em;
+    color: #3d6b68; font-weight: 500; padding: 8px 12px; text-align: left;
+    border-bottom: 1px solid #162627;
+  }
+  .sets-table th:not(:first-child) { text-align: center; }
+  .sets-table td {
+    padding: 8px 12px; font-size: 12px; color: #aacac8;
+    border-bottom: 1px solid #0d1a1b;
+  }
+  .sets-table td:not(:first-child) { text-align: center; font-family: var(--font-data); }
+  .sets-table tbody tr:nth-child(odd) { background: #0a1415; }
+  .sets-table tbody tr:last-child td { border-bottom: none; }
+
+  .pr-section {
+    background: #1a0a0a; border: 1px solid #3a0000;
+    border-radius: 10px; padding: 18px 22px; margin-bottom: 24px;
+  }
+  .pr-title { font-size: 12px; font-weight: 600; color: var(--brand-red); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 12px; }
+  .pr-item { display: flex; justify-content: space-between; padding: 6px 0; }
+  .pr-name { font-size: 13px; color: #d8efed; }
+  .pr-value { font-family: var(--font-data); font-size: 13px; color: var(--brand-red); font-weight: 600; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="detail-container">
+  <a href="{% url 'tracker:overview' %}" class="back-link">← Back to Sessions</a>
+
+  <div class="session-header-card">
+    <div class="session-badges">
+      <span class="badge badge-date">{{ session.date|date:"M d, Y" }}</span>
+      {% if session.completed %}<span class="badge badge-complete">Completed</span>{% endif %}
+      {% if prs %}<span class="badge badge-pr">{{ prs|length }} PR{{ prs|length|pluralize }}</span>{% endif %}
+    </div>
+    <h1 class="session-title">
+      {% if session.workout %}{{ session.workout.name }}{% else %}Ad-hoc Session{% endif %}
+    </h1>
+    <div class="session-meta">
+      {% if session.workout %}<span>Week {{ session.workout.week_number }}</span>{% endif %}
+      {% if session.duration_minutes %}<span>{{ session.duration_minutes }} min</span>{% endif %}
+      {% if session.training_block %}<span>{{ session.training_block.split_type }}</span>{% endif %}
+    </div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-label">Total Volume</div>
+      <div class="stat-value">{{ total_volume|floatformat:0 }} kg</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Exercises</div>
+      <div class="stat-value">{{ exercises|length }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Personal Records</div>
+      <div class="stat-value red">{{ prs|length }}</div>
+    </div>
+  </div>
+
+  {% if prs %}
+  <div class="pr-section">
+    <div class="pr-title">🏆 Personal Records Set</div>
+    {% for pr in prs %}
+    <div class="pr-item">
+      <span class="pr-name">{{ pr.exercise.name }}</span>
+      <span class="pr-value">{{ pr.weight }} kg × {{ pr.reps }} reps</span>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% for exercise, logs in exercises.items %}
+  <div class="exercise-section">
+    <div class="exercise-title">
+      {{ exercise.name }}
+      <span class="exercise-type">{{ exercise.get_type_display }}</span>
+    </div>
+    <table class="sets-table">
+      <thead>
+        <tr>
+          <th>Set</th>
+          <th>Weight</th>
+          <th>Reps</th>
+          <th>Volume</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for log in logs %}
+        <tr>
+          <td>Set {{ log.set_number }}</td>
+          <td>{{ log.weight }} kg</td>
+          <td>{{ log.reps }}</td>
+          <td>{{ log.get_volume|floatformat:0 }} kg</td>
+          <td>{% if log.completed %}✔{% else %}—{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endfor %}
+
+  {% if session.notes %}
+  <div class="exercise-section">
+    <div class="exercise-title">Notes</div>
+    <p style="font-size: 13px; color: #aacac8; line-height: 1.6;">{{ session.notes }}</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

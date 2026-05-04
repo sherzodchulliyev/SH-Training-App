@@ -1,0 +1,247 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>S&H Training</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'core/css/landing.css' %}">
+    <script src="{% static 'core/js/landing.js' %}" defer></script>
+</head>
+
+<body>
+    <!-- ══════════════════════════════════════════
+        NAVBAR
+    ══════════════════════════════════════════ -->
+    <nav>
+        <a href="{% url 'core:landing' %}" class="nav-logo" aria-label="Science & Hypertrophy home">
+            <img src="{% static 'core/images/logo.png' %}" alt="Science & Hypertrophy Logo" class="nav-logo-img">
+        </a>
+
+        <!-- Desktop nav -->
+        <ul class="nav-links">
+            <li><a href="{% url 'core:landing' %}">Home</a></li>
+            <li class="dropdown">
+                <button>Workouts ▾</button>
+                <div class="dropdown-menu">
+                    <a href="#">My Workouts</a>
+                    <a href="#">Routine Planner</a>
+                    <a href="#">Templates</a>
+                </div>
+            </li>
+            <li class="dropdown">
+                <button>Exercises ▾</button>
+                <div class="dropdown-menu">
+                    <a href="#">Browse Exercises</a>
+                    <a href="#">Custom Exercises</a>
+                    <a href="#">Video Library</a>
+                </div>
+            </li>
+            <li class="dropdown">
+                <button>More ▾</button>
+                <div class="dropdown-menu">
+                    <a href="#">About Us</a>
+                    <a href="#">Blog / Guides</a>
+                    <a href="#">Contact</a>
+                </div>
+            </li>
+        </ul>
+
+        <div class="nav-right">
+            <a href="{% url 'core:sign_in' %}" class="nav-login">Log In</a>
+        </div>
+
+        <!-- Hamburger (mobile) -->
+        <button class="hamburger" id="ham" aria-label="Toggle navigation">
+            <span></span><span></span><span></span>
+        </button>
+    </nav>
+
+    <!-- Mobile drawer -->
+    <nav class="mobile-menu" id="mobileMenu" aria-label="Mobile navigation">
+        <a href="{% url 'core:landing' %}">Home</a>
+        <a href="#">Workouts</a>
+        <a href="#">Exercises</a>
+        <a href="#">More</a>
+        <a href="{% url 'core:sign_in' %}" class="m-login">Log In</a>
+    </nav>
+
+    <!-- ══════════════════════════════════════════
+        HERO CAROUSEL
+    ══════════════════════════════════════════ -->
+    <section class="hero" aria-label="Hero">
+        <div class="carousel-track" id="cTrack">
+
+            <div class="carousel-slide">
+                <img src="{% static 'core/images/hero-1.jpg' %}" alt="Hero slide 1">
+            </div>
+
+            <div class="carousel-slide">
+                <img src="{% static 'core/images/hero-2.jpg' %}" alt="Hero slide 2">
+            </div>
+
+            <div class="carousel-slide">
+                <img src="{% static 'core/images/hero-3.jpg' %}" alt="Hero slide 3">
+            </div>
+
+            <div class="carousel-slide">
+                <img src="{% static 'core/images/hero-4.jpg' %}" alt="Hero slide 4">
+            </div>
+        </div>
+
+        <!-- Overlay content -->
+        <div class="hero-content">
+            <h1 class="sr-only">Science &amp; Hypertrophy</h1>
+            <img src="{% static 'core/images/overlay-text.png' %}" alt="Science &amp; Hypertrophy" class="hero-brand">
+            <p>Plan workouts, track performance, and optimize your training with personalized metrics.</p>
+            <a href="{% url 'core:sign_up' %}" class="btn-primary">Get Started</a>
+        </div>
+
+        <!-- Controls -->
+        <div class="c-dots" id="cDots" role="tablist" aria-label="Carousel navigation">
+            <button class="c-dot active" data-i="0" aria-label="Slide 1"></button>
+            <button class="c-dot" data-i="1" aria-label="Slide 2"></button>
+            <button class="c-dot" data-i="2" aria-label="Slide 3"></button>
+            <button class="c-dot" data-i="3" aria-label="Slide 4"></button>
+        </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════
+        FEATURE A — LOG WORKOUTS
+        → Replace .feat-img div with <img src="...">
+    ══════════════════════════════════════════ -->
+    <section class="feature">
+        <div class="feat-img" role="img" aria-label="Log Workouts" style="background: transparent !important; overflow: hidden; display: flex; align-items: center; justify-content: center;">
+            <img src="{% static 'core/images/log_workout_pr.png' %}" alt="Log Workouts" style="width: 100%; height: 100%; object-fit: contain; border-radius: 4px; display: block;">
+        </div>
+
+        <div class="feat-copy">
+            <h2 class="monument">Log Workouts</h2>
+            <p class="sub">A workout tracking app that just works. Everything you need to log your workouts and smash
+                your goals.</p>
+            <ul class="checklist">
+                <li><span class="chk">✓</span> Seamless Workout Logging</li>
+                <li><span class="chk">✓</span> Advanced Routine Planner</li>
+                <li><span class="chk">✓</span> Mark Warmup, Drop, Failure Sets</li>
+                <li><span class="chk">✓</span> Rest Timers</li>
+                <li><span class="chk">✓</span> Add Exercise Notes</li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════
+        FEATURE B — MEASURE PROGRESS (reversed)
+    ══════════════════════════════════════════ -->
+    <section class="feature reverse">
+        <div class="feat-copy">
+            <h2 class="monument">Measure Progress</h2>
+            <p class="sub">Momentum rarely fades when you can actually see yourself getting better in real-time.</p>
+            <ul class="checklist">
+                <li><span class="chk">✓</span> Advanced Exercise Charts</li>
+                <li><span class="chk">✓</span> Personal Records</li>
+                <li><span class="chk">✓</span> Calculate One Rep Max</li>
+                <li><span class="chk">✓</span> High Quality Exercise Videos</li>
+                <li><span class="chk">✓</span> Create Your Own Custom Exercises</li>
+                <li><span class="chk">✓</span> Complete Exercise History</li>
+            </ul>
+        </div>
+
+        <!-- Image placeholder (right) -->
+        <div class="feat-img" role="img" aria-label="Measure Progress photo placeholder"></div>
+    </section>
+
+    <!-- ══════════════════════════════════════════
+        S&H TRAINING BANNER
+    ══════════════════════════════════════════ -->
+    <section class="sh-banner">
+        <img src="{% static 'core/images/SH-slogan.png' %}" alt="S&amp;H Training — Smart Approach, Inevitable Growth" class="sh-banner-img">
+    </section>
+
+    <!-- ══════════════════════════════════════════
+        WHY TRACK YOUR WORKOUT?
+    ══════════════════════════════════════════ -->
+    <section class="why-section">
+        <h2 class="monument">Why should you track your workout?</h2>
+
+        <p>People often overestimate short-term results and underestimate what is possible over several weeks or months.
+            Strength training or endurance training is less about what weights you lift today or how fast you run today,
+            but rather about improving week after week and month after month.</p>
+
+        <div class="why-divider"></div>
+
+        <p>Without tracking, you run the risk of making your training dependent on chance or your form on the day. On
+            the other hand, if you know exactly how many repetitions you managed on the bench press last week, you are
+            more motivated to beat that number or to gradually increase the intensity of your training.</p>
+
+        <div class="why-divider"></div>
+
+        <p><strong>S&amp;H Training App</strong> makes this level of tracking effortless. Our workout logging interface
+            is simple yet powerful, boasting all of the advanced features a seasoned weightlifter would expect.</p>
+    </section>
+
+    <!-- ══════════════════════════════════════════
+        OUR GUIDES — 3 × 2 GRID
+        → Replace .guide-thumb divs with <img src="...">
+    ══════════════════════════════════════════ -->
+    <section class="guides-section">
+        <h2 class="monument">Our Guides</h2>
+
+        <div class="guides-grid">
+
+            <article class="guide-card">
+                <div class="guide-thumb" role="img" aria-label="Guide 1 image"></div>
+                <h3>Beginner's Strength Guide</h3>
+                <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Proin bibendum.</p>
+                <a href="#" class="read-more">Read More →</a>
+            </article>
+
+            <article class="guide-card">
+                <div class="guide-thumb" role="img" aria-label="Guide 2 image"></div>
+                <h3>Hypertrophy Fundamentals</h3>
+                <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Proin bibendum.</p>
+                <a href="#" class="read-more">Read More →</a>
+            </article>
+
+            <article class="guide-card">
+                <div class="guide-thumb" role="img" aria-label="Guide 3 image"></div>
+                <h3>Progressive Overload 101</h3>
+                <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Proin bibendum.</p>
+                <a href="#" class="read-more">Read More →</a>
+            </article>
+
+            <article class="guide-card">
+                <div class="guide-thumb" role="img" aria-label="Guide 4 image"></div>
+                <h3>Rest & Recovery Science</h3>
+                <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Proin bibendum.</p>
+                <a href="#" class="read-more">Read More →</a>
+            </article>
+
+            <article class="guide-card">
+                <div class="guide-thumb" role="img" aria-label="Guide 5 image"></div>
+                <h3>Nutrition for Muscle Growth</h3>
+                <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Proin bibendum.</p>
+                <a href="#" class="read-more">Read More →</a>
+            </article>
+
+            <article class="guide-card">
+                <div class="guide-thumb" role="img" aria-label="Guide 6 image"></div>
+                <h3>Tracking Your 1-Rep Max</h3>
+                <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Proin bibendum.</p>
+                <a href="#" class="read-more">Read More →</a>
+            </article>
+
+        </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════
+        FOOTER
+    ══════════════════════════════════════════ -->
+    <footer>
+        <p>© 2026 S&amp;H Training App. All rights reserved. Uzbekistan.</p>
+    </footer>
+
+</body>
+
+</html>

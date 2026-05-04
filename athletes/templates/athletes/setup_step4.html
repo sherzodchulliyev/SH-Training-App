@@ -1,0 +1,122 @@
+{% extends 'athletes/base_setup.html' %}
+
+{% block extra_css %}
+    .exp-grid {
+      display: flex;
+      gap: 20px;
+      width: 100%;
+      justify-content: center;
+    }
+    .exp-card {
+      width: 200px;
+      height: 260px;
+      border-radius: 12px;
+      background: var(--box-color);
+      border: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+    /* Glows for exp cards */
+    label:has(input[value="BEGINNER"]):hover .exp-card, input[value="BEGINNER"]:checked + .exp-card {
+      box-shadow: 0 0 30px rgba(0, 255, 100, 0.1);
+      border-color: rgba(0, 255, 100, 0.3);
+    }
+    label:has(input[value="INTERMEDIATE"]):hover .exp-card, input[value="INTERMEDIATE"]:checked + .exp-card {
+      box-shadow: 0 0 30px rgba(0, 100, 255, 0.1);
+      border-color: rgba(0, 100, 255, 0.3);
+    }
+    label:has(input[value="ADVANCED"]):hover .exp-card, input[value="ADVANCED"]:checked + .exp-card {
+      box-shadow: 0 0 30px rgba(255, 0, 0, 0.1);
+      border-color: rgba(255, 0, 0, 0.3);
+    }
+    
+    input[type="radio"]:checked + .exp-card {
+      border: 1px solid var(--accent-color) !important;
+      box-shadow: 0 0 20px rgba(242, 0, 0, 0.15) !important;
+    }
+
+    .exp-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+    .exp-desc {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+    @media (max-width: 768px) {
+      .exp-grid {
+        flex-direction: column;
+        align-items: center;
+        gap: 16px;
+      }
+      .exp-card {
+        width: 100%;
+        max-width: 320px;
+      }
+    }
+{% endblock %}
+
+{% block content %}
+<section class="step-section">
+    <h1 class="page-title">Experience Level</h1>
+    
+    <form method="post" id="step-form">
+      {% csrf_token %}
+      <div class="exp-grid">
+        <label>
+          <input type="radio" name="experience_level" value="BEGINNER" required {% if form.experience_level.value == 'BEGINNER' %}checked{% endif %}>
+          <div class="exp-card">
+            <div class="exp-title">Beginner</div>
+            <div class="exp-desc">New to structured training</div>
+          </div>
+        </label>
+        
+        <label>
+          <input type="radio" name="experience_level" value="INTERMEDIATE" required {% if form.experience_level.value == 'INTERMEDIATE' %}checked{% endif %}>
+          <div class="exp-card">
+            <div class="exp-title">Intermediate</div>
+            <div class="exp-desc">6+ months consistent training</div>
+          </div>
+        </label>
+        
+        <label>
+          <input type="radio" name="experience_level" value="ADVANCED" required {% if form.experience_level.value == 'ADVANCED' %}checked{% endif %}>
+          <div class="exp-card">
+            <div class="exp-title">Advanced</div>
+            <div class="exp-desc">2+ years of consistent training</div>
+          </div>
+        </label>
+      </div>
+
+      <div class="footer-actions">
+        <a href="{% url 'athletes:profile_setup_step' 3 %}" class="btn btn-secondary">Back</a>
+        <button type="submit" class="btn btn-primary" id="continue-btn" disabled>Continue</button>
+      </div>
+    </form>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const form = document.getElementById('step-form');
+  const btn = document.getElementById('continue-btn');
+  
+  form.addEventListener('change', () => {
+    btn.disabled = !form.checkValidity();
+  });
+  
+  if (form.checkValidity()) {
+      btn.disabled = false;
+  }
+</script>
+{% endblock %}

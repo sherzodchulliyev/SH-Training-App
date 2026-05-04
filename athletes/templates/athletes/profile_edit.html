@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Edit Profile — Training App{% endblock %}
+
+{% block extra_css %}
+    .edit-container {
+      max-width: 600px;
+    }
+
+    .edit-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 40px;
+    }
+
+    h1 {
+      font-size: 28px;
+      margin-bottom: 32px;
+      font-weight: 600;
+    }
+
+    .form-group {
+      margin-bottom: 24px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted-grey);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      letter-spacing: 0.05em;
+    }
+
+    input, select {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 12px 16px;
+      color: #fff;
+      font-family: var(--font-primary);
+      font-size: 15px;
+      transition: var(--transition);
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--brand-red);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 16px;
+      margin-top: 40px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 14px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      border: none;
+      text-align: center;
+      text-decoration: none;
+    }
+
+    .btn-save {
+      background: var(--brand-red);
+      color: #fff;
+    }
+
+    .btn-save:hover {
+      background: #d40000;
+    }
+
+    .btn-cancel {
+      background: rgba(255, 255, 255, 0.05);
+      color: #fff;
+      border: 1px solid var(--border-color);
+    }
+
+    .btn-cancel:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+{% endblock %}
+
+{% block content %}
+    <div class="edit-container">
+      <div class="edit-card">
+        <h1>Edit Details</h1>
+        
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          
+          {% for field in form %}
+          <div class="form-group">
+            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}
+              <div style="color: var(--brand-red); font-size: 12px; margin-top: 4px;">{{ field.errors|striptags }}</div>
+            {% endif %}
+          </div>
+          {% endfor %}
+
+          <div class="btn-group">
+            <a href="{% url 'athletes:profile' %}" class="btn btn-cancel">Cancel</a>
+            <button type="submit" class="btn btn-save">Save Changes</button>
+          </div>
+        </form>
+      </div>
+    </div>
+{% endblock %}

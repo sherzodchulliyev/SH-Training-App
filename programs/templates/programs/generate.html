@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Generate Program - Training App{% endblock %}
+
+{% block extra_css %}
+<style>
+    .generate-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 60vh;
+        text-align: center;
+        max-width: 600px;
+        margin: 0 auto;
+    }
+
+    .generate-icon {
+        width: 80px;
+        height: 80px;
+        background: rgba(242, 0, 0, 0.08);
+        border: 1px solid rgba(242, 0, 0, 0.2);
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 32px;
+    }
+
+    .generate-icon svg {
+        width: 36px;
+        height: 36px;
+        stroke: var(--brand-red);
+        fill: none;
+        stroke-width: 1.5;
+    }
+
+    .generate-title {
+        font-size: 24px;
+        font-weight: 600;
+        color: #fff;
+        margin-bottom: 12px;
+    }
+
+    .generate-desc {
+        font-size: 14px;
+        color: var(--muted-grey);
+        line-height: 1.6;
+        margin-bottom: 32px;
+        max-width: 460px;
+    }
+
+    .warning-box {
+        background: rgba(242, 0, 0, 0.05);
+        border: 1px solid rgba(242, 0, 0, 0.2);
+        border-radius: 8px;
+        padding: 16px 20px;
+        margin-bottom: 32px;
+        font-size: 12px;
+        color: var(--brand-red);
+        text-align: left;
+        max-width: 460px;
+        width: 100%;
+    }
+
+    .warning-box strong {
+        display: block;
+        margin-bottom: 4px;
+    }
+
+    .generate-btn {
+        background: var(--brand-red);
+        color: #fff;
+        border: none;
+        padding: 16px 48px;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .generate-btn:hover {
+        filter: brightness(1.15);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(242, 0, 0, 0.25);
+    }
+
+    .profile-summary {
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 32px;
+        max-width: 460px;
+        width: 100%;
+        text-align: left;
+    }
+
+    .profile-summary h4 {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: var(--brand-red);
+        margin-bottom: 12px;
+    }
+
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 8px 0;
+        border-bottom: 1px solid var(--border-color);
+        font-size: 13px;
+    }
+
+    .summary-row:last-child { border-bottom: none; }
+    .summary-label { color: var(--muted-grey); }
+    .summary-value { color: #fff; font-weight: 500; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="generate-container">
+    <div class="generate-icon">
+        <svg viewBox="0 0 24 24">
+            <path d="m6.5 6.5 11 11"/>
+            <path d="m21 21-1-1"/>
+            <path d="m3 3 1 1"/>
+            <path d="m18 22 4-4"/>
+            <path d="m2 6 4-4"/>
+            <path d="m3 10 7-7"/>
+            <path d="m14 21 7-7"/>
+        </svg>
+    </div>
+
+    <h1 class="generate-title">
+        {% if existing_block %}
+            Regenerate Your Program
+        {% else %}
+            Generate Your Program
+        {% endif %}
+    </h1>
+
+    <p class="generate-desc">
+        {% if existing_block %}
+            You have an active block: <strong>"{{ existing_block.name }}"</strong>. Generating a new program will archive your current one and create a fresh training block.
+        {% else %}
+            We'll create a personalised training block based on your profile settings.
+        {% endif %}
+    </p>
+
+    {% if existing_block %}
+    <div class="warning-box">
+        <strong>⚠ Current block will be archived</strong>
+        Your active program "{{ existing_block.name }}" (Week {{ existing_block.current_week }}/{{ existing_block.duration_weeks }}) will be moved to the archive.
+    </div>
+    {% endif %}
+
+    <div class="profile-summary">
+        <h4>Your Profile</h4>
+        <div class="summary-row">
+            <span class="summary-label">Goal</span>
+            <span class="summary-value">{{ athlete.get_goal_display }}</span>
+        </div>
+        <div class="summary-row">
+            <span class="summary-label">Days / Week</span>
+            <span class="summary-value">{{ athlete.days_per_week }}</span>
+        </div>
+        <div class="summary-row">
+            <span class="summary-label">Experience</span>
+            <span class="summary-value">{{ athlete.get_experience_level_display }}</span>
+        </div>
+        <div class="summary-row">
+            <span class="summary-label">Session Duration</span>
+            <span class="summary-value">{{ athlete.session_duration }} min</span>
+        </div>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit" class="generate-btn">
+            {% if existing_block %}
+                Generate New Program
+            {% else %}
+                Generate My Program
+            {% endif %}
+        </button>
+    </form>
+</div>
+{% endblock %}

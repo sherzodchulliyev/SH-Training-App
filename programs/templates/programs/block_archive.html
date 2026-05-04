@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Program Archive - Training App{% endblock %}
+
+{% block extra_css %}
+<style>
+    .archive-container {
+        max-width: 900px;
+        margin: 0 auto;
+    }
+
+    .page-title {
+        font-size: 24px;
+        font-weight: 600;
+        color: #fff;
+        margin-bottom: 24px;
+    }
+
+    .archive-empty {
+        text-align: center;
+        padding: 60px 20px;
+        color: var(--muted-grey);
+    }
+
+    .archive-empty h3 {
+        font-size: 18px;
+        font-weight: 500;
+        color: #d8efed;
+        margin-bottom: 8px;
+    }
+
+    .archive-empty p {
+        font-size: 13px;
+    }
+
+    .block-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: var(--card-radius);
+        padding: 24px;
+        margin-bottom: 16px;
+        transition: all 0.2s ease;
+    }
+
+    .block-card:hover {
+        border-color: rgba(242, 0, 0, 0.3);
+        box-shadow: 0 0 20px rgba(242, 0, 0, 0.05);
+    }
+
+    .block-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 16px;
+    }
+
+    .block-name {
+        font-size: 16px;
+        font-weight: 600;
+        color: #fff;
+        margin-bottom: 4px;
+    }
+
+    .block-badges {
+        display: flex;
+        gap: 8px;
+    }
+
+    .badge {
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 10px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .badge-completed { background: #0d2e1a; color: var(--success-green); border: 1px solid #164a2a; }
+    .badge-archived { background: #1a2f30; color: #898989; border: 1px solid #2a4a49; }
+    .badge-goal { background: #2a0000; color: var(--brand-red); border: 1px solid #3a0000; }
+
+    .block-meta {
+        display: flex;
+        gap: 24px;
+        font-size: 12px;
+        color: var(--muted-grey);
+        margin-bottom: 16px;
+    }
+
+    .block-stats {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1px;
+        background: var(--border-color);
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    .stat-item {
+        background: var(--card-bg);
+        padding: 14px 16px;
+    }
+
+    .stat-label {
+        font-size: 10px;
+        text-transform: uppercase;
+        color: var(--muted-grey);
+        letter-spacing: 0.05em;
+        margin-bottom: 4px;
+    }
+
+    .stat-value {
+        font-family: var(--font-data);
+        font-size: 18px;
+        font-weight: 500;
+        color: #fff;
+    }
+
+    .view-link {
+        display: inline-block;
+        margin-top: 16px;
+        font-size: 12px;
+        color: var(--brand-red);
+        text-decoration: none;
+        font-weight: 600;
+        transition: opacity 0.2s;
+    }
+
+    .view-link:hover { opacity: 0.8; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="archive-container">
+    <h1 class="page-title">Program Archive</h1>
+
+    {% if blocks %}
+        {% for block in blocks %}
+        <div class="block-card">
+            <div class="block-card-header">
+                <div>
+                    <div class="block-name">{{ block.name }}</div>
+                    <div class="block-meta">
+                        <span>{{ block.start_date|date:"M d" }} → {{ block.end_date|date:"M d, Y" }}</span>
+                        <span>{{ block.duration_weeks }} weeks</span>
+                        <span>{{ block.split_type }}</span>
+                    </div>
+                </div>
+                <div class="block-badges">
+                    <span class="badge badge-goal">{{ block.get_goal_display }}</span>
+                    {% if block.status == 'COMPLETED' %}
+                        <span class="badge badge-completed">Completed</span>
+                    {% else %}
+                        <span class="badge badge-archived">Archived</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="block-stats">
+                <div class="stat-item">
+                    <div class="stat-label">Duration</div>
+                    <div class="stat-value">{{ block.duration_weeks }}w</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Sessions</div>
+                    <div class="stat-value">{{ block.get_total_sessions }}</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Split</div>
+                    <div class="stat-value" style="font-size: 13px;">{{ block.split_type }}</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Generated</div>
+                    <div class="stat-value" style="font-size: 11px;">{{ block.generated_by }}</div>
+                </div>
+            </div>
+
+            <a href="{% url 'programs:detail' block.pk %}" class="view-link">View Details →</a>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="archive-empty">
+            <h3>No past programs</h3>
+            <p>Completed training blocks will appear here.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

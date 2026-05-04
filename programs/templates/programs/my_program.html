@@ -1,0 +1,608 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}My Program - Training App{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* --- Dashboard Specific Styles --- */
+    :root {
+        --deload-gold: #d4a017;
+    }
+
+    .dashboard-container {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .page-title {
+        font-size: 24px;
+        font-weight: 600;
+        margin-bottom: 8px;
+        color: #fff;
+    }
+
+    /* --- Common Card Styles --- */
+    .dashboard-card {
+        background-color: var(--card-bg);
+        border-radius: var(--card-radius);
+        border: 1px solid var(--border-color);
+        overflow: hidden;
+    }
+
+    /* --- Top Card: Current Block Overview --- */
+    .block-overview {
+        padding: 24px;
+    }
+
+    .block-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 24px;
+    }
+
+    .block-title-group h2 {
+        font-size: 20px;
+        font-weight: 600;
+        margin-bottom: 8px;
+        color: #fff;
+    }
+
+    .block-meta {
+        display: flex;
+        gap: 16px;
+        font-size: 12px;
+        color: var(--muted-grey);
+    }
+
+    .badge-group {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 12px;
+    }
+
+    .badge {
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 10px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .badge-current { background: #1a2f30; color: #898989; border: 1px solid #2a4a49; }
+    .badge-goal-hypertrophy { background: #2a0000; color: var(--brand-red); border: 1px solid #3a0000; }
+    .badge-goal-strength { background: #001a2a; color: #4a9fd4; border: 1px solid #002a3a; }
+    .badge-goal-endurance { background: #1a2e00; color: #8bc34a; border: 1px solid #2a4a00; }
+    .badge-active { background: #0d2e1a; color: var(--success-green); border: 1px solid #164a2a; }
+
+    .block-progress-section {
+        margin-bottom: 32px;
+    }
+
+    .progress-label {
+        display: flex;
+        justify-content: space-between;
+        font-size: 12px;
+        margin-bottom: 8px;
+        color: var(--muted-grey);
+    }
+
+    .progress-label b { color: var(--brand-red); font-family: var(--font-data); }
+
+    .progress-track {
+        height: 8px;
+        background: #162627;
+        border-radius: 4px;
+        overflow: hidden;
+        position: relative;
+        display: flex;
+    }
+
+    .progress-fill {
+        height: 100%;
+        background: var(--brand-red);
+        border-radius: 4px;
+    }
+
+    .progress-markers {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 8px;
+    }
+
+    .marker {
+        font-size: 10px;
+        color: #2a4a49;
+        font-family: var(--font-data);
+    }
+
+    .marker.active { color: var(--brand-red); }
+    .marker.deload { color: var(--deload-gold); }
+
+    .metrics-row {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1px;
+        background: var(--border-color);
+        margin: 0 -24px;
+        border-top: 1px solid var(--border-color);
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .metric-item {
+        background: var(--card-bg);
+        padding: 20px 24px;
+    }
+
+    .metric-label {
+        font-size: 10px;
+        text-transform: uppercase;
+        color: var(--muted-grey);
+        letter-spacing: 0.05em;
+        margin-bottom: 8px;
+    }
+
+    .metric-value {
+        font-family: var(--font-data);
+        font-size: 24px;
+        font-weight: 500;
+        color: #fff;
+    }
+
+    .metric-value.success { color: var(--success-green); }
+    .metric-value.warning { color: var(--brand-red); }
+
+    .metric-sub {
+        font-size: 10px;
+        color: #3d6b68;
+        margin-top: 4px;
+    }
+
+    .warning-banner {
+        background: rgba(212, 160, 23, 0.05);
+        border: 1px solid rgba(212, 160, 23, 0.2);
+        padding: 12px 24px;
+        font-size: 11px;
+        color: var(--deload-gold);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    /* --- Middle Card: Weekly Schedule Matrix --- */
+    .schedule-header {
+        padding: 18px 24px;
+        border-bottom: 1px solid var(--border-color);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .schedule-title {
+        font-size: 12px;
+        text-transform: uppercase;
+        color: var(--brand-red);
+        letter-spacing: 0.1em;
+        font-weight: 600;
+    }
+
+    .schedule-legend {
+        display: flex;
+        gap: 16px;
+    }
+
+    .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 10px;
+        color: var(--muted-grey);
+    }
+
+    .dot { width: 6px; height: 6px; border-radius: 50%; }
+    .dot.done { background: var(--success-green); }
+    .dot.missed { background: var(--brand-red); }
+    .dot.upcoming { background: #3d6b68; }
+    .dot.rest { border: 1px solid #3d6b68; }
+
+    .matrix-container {
+        padding: 0;
+        overflow-x: auto;
+    }
+
+    .matrix-grid {
+        display: grid;
+        grid-template-columns: 80px repeat({{ duration_weeks }}, 1fr);
+        min-width: 800px;
+    }
+
+    .matrix-header-cell {
+        padding: 12px;
+        text-align: center;
+        border-bottom: 1px solid var(--border-color);
+        border-right: 1px solid var(--border-color);
+        background: #0d1a1b;
+    }
+
+    .matrix-header-cell:last-child { border-right: none; }
+
+    .week-label {
+        font-size: 11px;
+        font-weight: 600;
+        color: #fff;
+        font-family: var(--font-data);
+    }
+
+    .week-date {
+        font-size: 9px;
+        color: var(--muted-grey);
+        text-transform: uppercase;
+        margin-top: 2px;
+        font-family: var(--font-data);
+    }
+
+    .week-current {
+        background: #112325 !important;
+        border-top: 2px solid var(--brand-red);
+        padding-top: 10px;
+    }
+
+    .week-current .week-label { color: var(--brand-red); }
+
+    .matrix-row-label {
+        padding: 16px 12px;
+        font-size: 11px;
+        color: var(--muted-grey);
+        border-bottom: 1px solid var(--border-color);
+        border-right: 1px solid var(--border-color);
+        display: flex;
+        align-items: center;
+    }
+
+    .matrix-cell {
+        padding: 12px;
+        border-bottom: 1px solid var(--border-color);
+        border-right: 1px solid var(--border-color);
+        font-size: 11px;
+        min-height: 60px;
+        transition: background 0.2s;
+    }
+
+    .matrix-cell:last-child { border-right: none; }
+    .matrix-cell:hover { background: rgba(255, 255, 255, 0.02); }
+
+    .cell-content {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .workout-status {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        font-weight: 500;
+    }
+
+    .status-done { color: var(--success-green); }
+    .status-missed { color: var(--brand-red); }
+    .status-upcoming { color: #d8efed; }
+    .status-rest { color: #2a4a49; }
+    .status-deload { color: var(--deload-gold); }
+    .status-today { color: #fff; font-weight: 600; }
+
+    .indicator { font-size: 10px; }
+
+    .today-tag {
+        font-size: 8px;
+        color: var(--brand-red);
+        font-weight: 700;
+        margin-top: 2px;
+    }
+
+    .red-dot {
+        width: 6px;
+        height: 6px;
+        background: var(--brand-red);
+        border-radius: 50%;
+        display: inline-block;
+        margin-right: 4px;
+    }
+
+    /* --- Bottom Card: Exercise Breakdown --- */
+    .wrap { background: var(--card-bg); border-radius: var(--card-radius); border: 1px solid var(--border-color); overflow: hidden; margin-top: 0; }
+    .section-header { padding: 18px 24px 14px; border-bottom: 1px solid #162627; display: flex; justify-content: space-between; align-items: center; }
+    .section-label { font-size: 10px; letter-spacing: 0.09em; text-transform: uppercase; color: var(--brand-red); font-weight: 500; }
+    .section-sub { font-size: 11px; color: #3d6b68; }
+    .workout-block { border-bottom: 1px solid #162627; }
+    .workout-block:last-child { border-bottom: none; }
+    .workout-trigger { padding: 14px 24px; display: flex; align-items: center; gap: 14px; cursor: pointer; background: #0a1415; transition: background 0.12s; user-select: none; }
+    .workout-trigger:hover { background: #0d1e1f; }
+    .workout-trigger.open { background: #0d1a1b; }
+    .wt-left { display: flex; align-items: center; gap: 12px; flex: 1; }
+    .wt-color { width: 3px; height: 32px; border-radius: 2px; flex-shrink: 0; }
+    .wt-name { font-size: 13px; font-weight: 500; color: #d8efed; }
+    .wt-meta { font-size: 11px; color: #3d6b68; margin-top: 2px; }
+    .wt-right { display: flex; align-items: center; gap: 16px; }
+    .wt-badge { font-size: 10px; padding: 3px 8px; border-radius: 4px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; }
+    .badge-hyp { background: #2a0000; color: var(--brand-red); border: 1px solid #3a0000; }
+    .badge-str { background: #001a2a; color: #4a9fd4; border: 1px solid #002a3a; }
+    .badge-end { background: #1a2e00; color: #8bc34a; border: 1px solid #2a4a00; }
+    .arrow { font-size: 10px; color: #3d6b68; transition: transform 0.2s; font-family: monospace; }
+    .arrow.open { transform: rotate(90deg); }
+    .exercise-list { display: none; padding: 0 24px 14px; background: var(--card-bg); }
+    .exercise-list.open { display: block; }
+    .ex-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    .ex-table thead th { font-size: 9px; text-transform: uppercase; letter-spacing: 0.07em; color: #3d6b68; font-weight: 500; padding: 0 10px 8px; text-align: left; border-bottom: 1px solid #162627; }
+    .ex-table thead th:not(:first-child) { text-align: center; }
+    .ex-table tbody tr:nth-child(odd) { background: #0a1415; }
+    .ex-table tbody tr:nth-child(even) { background: var(--card-bg); }
+    .ex-table tbody tr:hover { background: #111f20; }
+    .ex-table td { padding: 9px 10px; font-size: 12px; color: #aacac8; vertical-align: middle; border-bottom: 1px solid #0d1a1b; }
+    .ex-table tbody tr:last-child td { border-bottom: none; }
+    .ex-name { font-weight: 500; color: #d8efed; font-size: 12px; }
+    .ex-muscle { font-size: 10px; color: #3d6b68; margin-top: 2px; }
+    .ex-num { font-family: var(--font-data); font-size: 12px; color: #aacac8; text-align: center; }
+    .ex-num.highlight { color: #e8f4f2; }
+    .type-pill { font-size: 9px; padding: 2px 7px; border-radius: 3px; text-align: center; display: inline-block; text-transform: uppercase; letter-spacing: 0.04em; font-weight: 500; }
+    .pill-compound { background: #2a0000; color: var(--brand-red); }
+    .pill-isolation { background: #0d2e1a; color: var(--success-green); }
+    .pill-accessory { background: #001a2a; color: #4a9fd4; }
+
+    /* Sidebar Highlight */
+    .sidebar-nav .nav-item:nth-child(2) {
+        color: var(--brand-red) !important;
+        background: rgba(242, 0, 0, 0.05);
+    }
+    .sidebar-nav .nav-item:nth-child(2) svg {
+        stroke: var(--brand-red) !important;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <h1 class="page-title">My Program</h1>
+
+    <!-- Top Card: Current Block Overview -->
+    <div class="dashboard-card block-overview">
+        <div class="block-header">
+            <div class="block-title-group">
+                <div class="badge-group">
+                    <span class="badge badge-current">Current Block</span>
+                    {% if training_block.goal == 'HYPERTROPHY' %}
+                        <span class="badge badge-goal-hypertrophy">{{ training_block.get_goal_display }}</span>
+                    {% elif training_block.goal == 'STRENGTH' %}
+                        <span class="badge badge-goal-strength">{{ training_block.get_goal_display }}</span>
+                    {% else %}
+                        <span class="badge badge-goal-endurance">{{ training_block.get_goal_display }}</span>
+                    {% endif %}
+                    <span class="badge badge-active">{{ training_block.get_status_display }}</span>
+                </div>
+                <h2>{{ training_block.name }}</h2>
+                <div class="block-meta">
+                    <span>{{ training_block.duration_weeks }} weeks</span>
+                    <span>{{ athlete.days_per_week }} days / week</span>
+                    <span>{{ training_block.split_type }} split</span>
+                </div>
+            </div>
+            <div style="text-align: right">
+                <div style="font-size: 10px; color: #3d6b68; font-family: var(--font-data);">{{ training_block.generated_by }}</div>
+                <div style="font-size: 11px; color: var(--muted-grey); font-family: var(--font-data); margin-top: 2px;">{{ training_block.get_start_date_display }} → {{ training_block.get_end_date_display }}</div>
+            </div>
+        </div>
+
+        <div class="block-progress-section">
+            <div class="progress-label">
+                <span>Block progress</span>
+                <span>Week <b>{{ training_block.current_week }}</b> of {{ training_block.duration_weeks }}</span>
+            </div>
+            <div class="progress-track">
+                <div class="progress-fill" style="width: {{ progress_pct }}%;"></div>
+            </div>
+            <div class="progress-markers">
+                {% for marker in week_markers %}
+                <span class="marker{% if marker.is_current %} active{% endif %}{% if marker.is_deload %} deload{% endif %}">{{ marker.label }}</span>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="metrics-row">
+            <div class="metric-item">
+                <div class="metric-label">Sessions Planned</div>
+                <div class="metric-value">{{ total_sessions }}</div>
+                <div class="metric-sub">this block</div>
+            </div>
+            <div class="metric-item">
+                <div class="metric-label">Completed</div>
+                <div class="metric-value success">—</div>
+                <div class="metric-sub">tracker pending</div>
+            </div>
+            <div class="metric-item">
+                <div class="metric-label">Weekly Volume</div>
+                <div class="metric-value">{{ volume_display }}</div>
+                <div class="metric-sub">kg total load</div>
+            </div>
+            <div class="metric-item">
+                <div class="metric-label">Deload In</div>
+                <div class="metric-value warning">{{ weeks_until_deload }}</div>
+                <div class="metric-sub">weeks — W{{ training_block.deload_week }}</div>
+            </div>
+        </div>
+
+        <div class="warning-banner">
+            <span style="font-size: 14px;">●</span>
+            <span>Deload scheduled — Week {{ training_block.deload_week }}. Volume will be reduced by 40% automatically based on your FatigueModel score.</span>
+        </div>
+    </div>
+
+    <!-- Middle Card: Weekly Schedule Matrix -->
+    <div class="dashboard-card">
+        <div class="schedule-header">
+            <div class="schedule-title">Weekly Schedule — Block Overview</div>
+            <div class="schedule-legend">
+                <div class="legend-item"><span class="dot done"></span> Done</div>
+                <div class="legend-item"><span class="dot missed"></span> Missed</div>
+                <div class="legend-item"><span class="dot upcoming"></span> Upcoming</div>
+                <div class="legend-item"><span class="dot rest"></span> Rest</div>
+            </div>
+        </div>
+        <div class="matrix-container">
+            <div class="matrix-grid">
+                <!-- Header -->
+                <div class="matrix-header-cell"></div>
+                {% for week in matrix_weeks %}
+                <div class="matrix-header-cell{% if week.is_current %} week-current{% endif %}">
+                    <div class="week-label">{{ week.label }}{% if week.is_current %} - NOW{% endif %}</div>
+                    <div class="week-date">{{ week.date_range }}</div>
+                </div>
+                {% endfor %}
+
+                <!-- Rows -->
+                {% for row in matrix_rows %}
+                <div class="matrix-row-label">{{ row.day_name }}</div>
+                {% for cell in row.cells %}
+                <div class="matrix-cell{% if cell.is_current_week %} week-current{% endif %}">
+                    {% if cell.status == 'rest' %}
+                        <div class="status-rest">Rest</div>
+                    {% elif cell.status == 'done' %}
+                        <div class="cell-content">
+                            <div class="workout-status status-done"><span class="indicator">✔</span> {{ cell.display }}</div>
+                            <div style="font-size: 8px; color: #3d6b68;">COMPLETED</div>
+                        </div>
+                    {% elif cell.status == 'today' %}
+                        <div class="cell-content">
+                            <div class="workout-status status-today"><span class="red-dot"></span> {{ cell.display }}</div>
+                            <div class="today-tag">TODAY</div>
+                        </div>
+                    {% elif cell.status == 'deload' %}
+                        <div class="cell-content">
+                            <div class="workout-status status-deload">{{ cell.display }}</div>
+                            <div style="font-size: 8px; color: #3d6b68;">DELOAD</div>
+                        </div>
+                    {% else %}
+                        <div class="cell-content">
+                            <div class="workout-status status-upcoming">{{ cell.display }}</div>
+                            <div style="font-size: 8px; color: #3d6b68;">UPCOMING</div>
+                        </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Card: Exercise Breakdown -->
+    <div class="wrap">
+        <div class="section-header">
+            <div class="section-label">Exercise Breakdown</div>
+            <div class="section-sub">{{ workout_breakdowns|length }} workouts · click to expand</div>
+        </div>
+
+        {% for wb in workout_breakdowns %}
+        <div class="workout-block">
+            <div class="workout-trigger{% if forloop.first %} open{% endif %}" id="trigger-{{ wb.index }}" onclick="toggleAccordion({{ wb.index }})">
+                <div class="wt-left">
+                    <div class="wt-color" style="background:{{ wb.color }}"></div>
+                    <div>
+                        <div class="wt-name">{{ wb.workout.name }}</div>
+                        <div class="wt-meta">{{ wb.exercises|length }} exercises · ~{{ wb.workout.estimated_duration }} min · {{ wb.days_display }}</div>
+                    </div>
+                </div>
+                <div class="wt-right">
+                    {% if training_block.goal == 'HYPERTROPHY' %}
+                        <div class="wt-badge badge-hyp">Hypertrophy</div>
+                    {% elif training_block.goal == 'STRENGTH' %}
+                        <div class="wt-badge badge-str">Strength</div>
+                    {% else %}
+                        <div class="wt-badge badge-end">Endurance</div>
+                    {% endif %}
+                    <div class="arrow{% if forloop.first %} open{% endif %}" id="arrow-{{ wb.index }}">▶</div>
+                </div>
+            </div>
+            <div class="exercise-list{% if forloop.first %} open{% endif %}" id="list-{{ wb.index }}">
+                <table class="ex-table">
+                    <thead>
+                        <tr>
+                            <th style="width:36px">#</th>
+                            <th>Exercise</th>
+                            <th style="width:60px">Sets</th>
+                            <th style="width:70px">Reps</th>
+                            <th style="width:80px">Weight</th>
+                            <th style="width:80px">Type</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for we in wb.exercises %}
+                        <tr>
+                            <td class="ex-num">{{ we.order|stringformat:"02d" }}</td>
+                            <td>
+                                <div class="ex-name">{{ we.exercise.name }}</div>
+                                <div class="ex-muscle">{{ we.exercise.primary_muscle_group }}{% if we.exercise.secondary_muscles %} · {{ we.exercise.secondary_muscles }}{% endif %}</div>
+                            </td>
+                            <td class="ex-num highlight">{{ we.sets }}</td>
+                            <td class="ex-num">{{ we.get_rep_range_display }}</td>
+                            <td class="ex-num highlight">{{ we.get_weight_display }}</td>
+                            <td style="text-align:center">
+                                {% if we.exercise.type == 'COMPOUND' %}
+                                    <span class="type-pill pill-compound">Compound</span>
+                                {% elif we.exercise.type == 'ISOLATION' %}
+                                    <span class="type-pill pill-isolation">Isolation</span>
+                                {% else %}
+                                    <span class="type-pill pill-accessory">Accessory</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endfor %}
+
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function toggleAccordion(id) {
+        // Close all other lists
+        const allLists = document.querySelectorAll('.exercise-list');
+        const allArrows = document.querySelectorAll('.arrow');
+        const allTriggers = document.querySelectorAll('.workout-trigger');
+
+        allLists.forEach(list => {
+            if (list.id !== 'list-' + id) {
+                list.classList.remove('open');
+            }
+        });
+        allArrows.forEach(arrow => {
+            if (arrow.id !== 'arrow-' + id) {
+                arrow.classList.remove('open');
+            }
+        });
+        allTriggers.forEach(trigger => {
+            if (trigger.id !== 'trigger-' + id) {
+                trigger.classList.remove('open');
+            }
+        });
+
+        // Toggle the clicked one
+        const list = document.getElementById('list-' + id);
+        const arrow = document.getElementById('arrow-' + id);
+        const trigger = document.getElementById('trigger-' + id);
+        
+        const isOpen = list.classList.contains('open');
+        list.classList.toggle('open', !isOpen);
+        arrow.classList.toggle('open', !isOpen);
+        trigger.classList.toggle('open', !isOpen);
+    }
+</script>
+{% endblock %}

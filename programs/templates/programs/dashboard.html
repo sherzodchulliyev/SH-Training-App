@@ -1,0 +1,582 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Home — Training App{% endblock %}
+
+{% block extra_css %}
+    .page-header {
+      margin-bottom: 32px;
+    }
+
+    .page-header h1 {
+      font-size: 28px;
+      font-weight: 600;
+    }
+
+    /* --- Card Component --- */
+    .card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: var(--card-radius);
+      padding: 24px;
+      margin-bottom: 32px;
+      transition: var(--transition);
+    }
+
+    .card:hover {
+      border-color: var(--brand-red);
+      box-shadow: 0 0 20px rgba(242, 0, 0, 0.05);
+    }
+
+    /* --- Workout Card --- */
+    .workout-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 24px;
+    }
+
+    .workout-tag {
+      color: var(--brand-red);
+      text-transform: uppercase;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+    }
+
+    .workout-title {
+      font-size: 32px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .workout-stats {
+      color: var(--muted-grey);
+      font-size: 14px;
+      display: flex;
+      gap: 16px;
+    }
+
+    .workout-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 24px;
+    }
+
+    .workout-table th {
+      text-align: left;
+      color: var(--muted-grey);
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .workout-table td {
+      padding: 16px;
+      border-bottom: 1px solid rgba(30, 51, 54, 0.5);
+      vertical-align: middle;
+    }
+
+    .exercise-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--muted-grey);
+    }
+
+    .status-dot.completed {
+      background: var(--success-green);
+      box-shadow: 0 0 8px var(--success-green);
+    }
+
+    .exercise-name {
+      font-weight: 600;
+      font-size: 15px;
+    }
+
+    .exercise-muscle {
+      display: block;
+      font-size: 12px;
+      color: var(--muted-grey);
+      margin-top: 2px;
+    }
+
+    .data-cell {
+      font-family: var(--font-data);
+      font-weight: 500;
+      font-size: 15px;
+    }
+
+    .type-badge {
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    .type-badge.compound {
+      background: rgba(242, 0, 0, 0.1);
+      color: var(--brand-red);
+    }
+
+    .type-badge.isolation {
+      background: rgba(105, 185, 100, 0.1);
+      color: var(--success-green);
+    }
+
+    .workout-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 24px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .total-volume {
+      font-size: 14px;
+      color: var(--muted-grey);
+    }
+
+    .total-volume span {
+      color: var(--brand-red);
+      font-family: var(--font-data);
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .start-btn {
+      background: #fff;
+      color: #000;
+      border: none;
+      padding: 12px 32px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .start-btn:hover {
+      background: #e6e6e6;
+      transform: translateY(-1px);
+    }
+
+    .section-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--brand-red);
+      margin-bottom: 24px;
+      display: block;
+    }
+
+    .weekly-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .week-range {
+      color: var(--muted-grey);
+      font-size: 13px;
+    }
+
+    .weekly-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 12px;
+    }
+
+    .day-card {
+      background: rgba(15, 29, 30, 0.5);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      text-align: center;
+      transition: var(--transition);
+    }
+
+    .day-card.active {
+      border-color: var(--brand-red);
+      background: rgba(242, 0, 0, 0.02);
+    }
+
+    .day-name {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted-grey);
+      text-transform: uppercase;
+    }
+
+    .day-date {
+      font-family: var(--font-data);
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .day-status {
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .day-tag {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted-grey);
+      text-transform: uppercase;
+    }
+
+    /* Fatigue Section */
+    .fatigue-container {
+      display: flex;
+      gap: 48px;
+      align-items: center;
+    }
+
+    .gauge-wrapper {
+      position: relative;
+      width: 140px;
+      height: 140px;
+    }
+
+    .circular-gauge {
+      transform: rotate(-90deg);
+    }
+
+    .gauge-bg {
+      fill: none;
+      stroke: #1e3336;
+      stroke-width: 10;
+    }
+
+    .gauge-fill {
+      fill: none;
+      stroke: var(--success-green);
+      stroke-width: 10;
+      stroke-linecap: round;
+      stroke-dasharray: 377;
+      stroke-dashoffset: 98;
+      transition: stroke-dashoffset 1s ease-out;
+    }
+
+    .gauge-text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+    }
+
+    .gauge-value {
+      font-family: var(--font-data);
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--success-green);
+      display: block;
+    }
+
+    .gauge-total {
+      font-size: 12px;
+      color: var(--muted-grey);
+    }
+
+    .fatigue-info {
+      flex: 1;
+    }
+
+    .fatigue-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 12px;
+      background: rgba(105, 185, 100, 0.1);
+      color: var(--success-green);
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .fatigue-status::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      background: var(--success-green);
+      border-radius: 50%;
+    }
+
+    .fatigue-msg {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .fatigue-desc {
+      font-size: 14px;
+      color: var(--muted-grey);
+      line-height: 1.5;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin-top: 24px;
+    }
+
+    .metric-item {
+      background: rgba(0, 0, 0, 0.2);
+      padding: 16px;
+      border-radius: 8px;
+    }
+
+    .metric-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted-grey);
+      text-transform: uppercase;
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    .metric-val {
+      font-family: var(--font-data);
+      font-size: 14px;
+      color: var(--success-green);
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .progress-bar {
+      height: 4px;
+      background: #1e3336;
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--success-green);
+      border-radius: 2px;
+    }
+
+    @media (max-width: 768px) {
+      .weekly-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+{% endblock %}
+
+{% block content %}
+    <header class="page-header">
+      <h1>Home</h1>
+    </header>
+
+    <!-- Today's Workout Card -->
+    <div class="card workout-card">
+      <div class="workout-meta">
+        <span class="workout-tag">Today • {% now "M j" %}</span>
+        {% if todays_workout %}
+          <h2 class="workout-title">{{ todays_workout.name }}</h2>
+          <div class="workout-stats">
+            <span>{{ workout_exercises|length }} exercises</span>
+            <span>{% if training_block %}{{ training_block.split_type }} block{% endif %}</span>
+          </div>
+        {% else %}
+          <h2 class="workout-title">Rest Day</h2>
+          <div class="workout-stats">
+            <span>Time to recover</span>
+          </div>
+        {% endif %}
+      </div>
+
+      {% if workout_logged_today %}
+        <div style="text-align: center; padding: 40px 0; border-top: 1px solid var(--border-color); margin-top: 24px;">
+          <h3 style="font-size: 20px; color: #fff; margin-bottom: 8px;">Workout complete!</h3>
+          <p style="color: var(--muted-grey); font-size: 14px;">Great job logging your session today. Check your progress dashboard to see your stats.</p>
+          <a href="{% url 'tracker:progress' %}" class="start-btn" style="text-decoration: none; display: inline-block; text-align: center; margin-top: 20px; background: var(--brand-red); color: #fff;">View Progress</a>
+        </div>
+      {% elif todays_workout %}
+        <table class="workout-table">
+          <thead>
+            <tr>
+              <th>Exercise</th>
+              <th>Sets</th>
+              <th>Reps</th>
+              <th>Weight</th>
+              <th>Type</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for we in workout_exercises %}
+            <tr>
+              <td>
+                <div class="exercise-info">
+                  <div class="status-dot"></div>
+                  <div>
+                    <span class="exercise-name">{{ we.exercise.name }}</span>
+                    {% if we.exercise.primary_muscle_group or we.exercise.secondary_muscles %}
+                    <span class="exercise-muscle">{{ we.exercise.primary_muscle_group }}{% if we.exercise.secondary_muscles %} • {{ we.exercise.secondary_muscles }}{% endif %}</span>
+                    {% endif %}
+                  </div>
+                </div>
+              </td>
+              <td class="data-cell">{{ we.sets }}</td>
+              <td class="data-cell">{{ we.get_rep_range_display }}</td>
+              <td class="data-cell">{% if we.target_weight %}{{ we.target_weight }} kg{% else %}—{% endif %}</td>
+              <td>
+                {% if we.exercise.type == 'COMPOUND' %}
+                  <span class="type-badge compound">Compound</span>
+                {% elif we.exercise.type == 'ISOLATION' %}
+                  <span class="type-badge isolation">Isolation</span>
+                {% else %}
+                  <span class="type-badge" style="background: rgba(255, 255, 255, 0.1); color: #fff;">{{ we.exercise.get_type_display }}</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+
+        <div class="workout-footer">
+          <div class="total-volume">Total planned volume: <span>~{{ todays_workout.get_total_volume|floatformat:0 }} kg</span></div>
+          <a href="{% url 'programs:log_workout' %}" class="start-btn" style="text-decoration: none; display: inline-block; text-align: center;">Start Workout</a>
+        </div>
+      {% else %}
+        <div style="text-align: center; padding: 40px 0; border-top: 1px solid var(--border-color); margin-top: 24px;">
+          <h3 style="font-size: 20px; color: #fff; margin-bottom: 8px;">No workout scheduled</h3>
+          <p style="color: var(--muted-grey); font-size: 14px;">Rest up! Your next workout is coming up soon.</p>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Weekly Overview -->
+    <div class="card weekly-card">
+      <div class="weekly-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+          <span class="workout-tag" style="font-size: 12px; font-weight: 700; letter-spacing: 0.1em; color: var(--brand-red);">Current Week</span>
+          <span class="week-range" style="font-size: 12px; color: var(--muted-grey);">Apr 27 - May 3</span>
+      </div>
+      <div class="weekly-grid">
+        {% for day in current_week_days %}
+        <div class="day-card {% if day.is_today %}active{% endif %}" style="background: #091314; border: 1px solid {% if day.is_today %}var(--brand-red){% else %}var(--border-color){% endif %}; padding: 16px 12px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center;">
+          <span class="day-name" style="font-size: 11px; font-weight: 700; color: {% if day.is_today %}var(--brand-red){% else %}var(--muted-grey){% endif %}; text-transform: uppercase;">{{ day.day_name }}</span>
+          <span class="day-date" style="font-family: var(--font-data); font-size: 18px; font-weight: 700;">{{ day.date|date:"j" }}</span>
+          <div class="day-status">
+            {% if day.status == 'completed' %}
+            <svg viewBox="0 0 24 24" width="24" height="24">
+              <circle cx="12" cy="12" r="11" fill="#69b964"></circle>
+              <path d="m9 12 2 2 4-4" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+            {% elif day.status == 'missed' %}
+            <svg viewBox="0 0 24 24" width="24" height="24">
+              <circle cx="12" cy="12" r="11" fill="#f20000"></circle>
+              <path d="m15 9-6 6M9 9l6 6" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+            {% elif day.status == 'rest' %}
+            <svg viewBox="0 0 24 24" width="24" height="24">
+              <circle cx="12" cy="12" r="11" fill="none" stroke="#898989" stroke-width="1.5" stroke-dasharray="4 3"></circle>
+            </svg>
+            {% else %}
+            <!-- upcoming -->
+            <svg viewBox="0 0 24 24" width="24" height="24">
+              <circle cx="12" cy="12" r="11" fill="#ffffff"></circle>
+            </svg>
+            {% endif %}
+          </div>
+          <span class="day-tag" style="font-size: 11px; font-weight: 700; color: {% if day.is_today %}var(--brand-red){% else %}#fff{% endif %}; text-transform: uppercase;">{{ day.tag }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      <div class="weekly-legend" style="display: flex; gap: 24px; align-items: center; margin-top: 24px; padding-left: 4px;">
+        <span style="font-size: 11px; color: var(--muted-grey); display: inline-flex; align-items: center; gap: 6px;">
+          <span style="width: 8px; height: 8px; border-radius: 50%; background: #69b964; display: inline-block;"></span> Completed
+        </span>
+        <span style="font-size: 11px; color: var(--muted-grey); display: inline-flex; align-items: center; gap: 6px;">
+          <span style="width: 8px; height: 8px; border-radius: 50%; background: #f20000; display: inline-block;"></span> Missed
+        </span>
+        <span style="font-size: 11px; color: var(--muted-grey); display: inline-flex; align-items: center; gap: 6px;">
+          <span style="width: 8px; height: 8px; border-radius: 50%; background: #ffffff; display: inline-block;"></span> Upcoming
+        </span>
+        <span style="font-size: 11px; color: var(--muted-grey); display: inline-flex; align-items: center; gap: 6px;">
+          <span style="width: 8px; height: 8px; border-radius: 50%; background: #898989; display: inline-block;"></span> Rest
+        </span>
+      </div>
+    </div>
+
+    <!-- Fatigue & Recovery -->
+    <div class="card fatigue-card">
+      <span class="workout-tag" style="display: block; margin-bottom: 24px;">Fatigue & Readiness</span>
+      <div class="fatigue-container">
+        <div class="gauge-wrapper">
+          <svg class="circular-gauge" width="140" height="140">
+            <circle class="gauge-bg" cx="70" cy="70" r="60"></circle>
+            <circle class="gauge-fill" cx="70" cy="70" r="60" style="stroke-dashoffset: {{ gauge_offset }}; {% if fatigue_score > 60 %}stroke: var(--brand-red);{% elif fatigue_score > 30 %}stroke: #f1a13a;{% endif %}"></circle>
+          </svg>
+          <div class="gauge-text">
+            <span class="gauge-value" style="color: {% if fatigue_score > 60 %}var(--brand-red){% elif fatigue_score > 30 %}#f1a13a{% else %}var(--success-green){% endif %}; font-family: var(--font-primary); font-size: 32px; line-height: 1.1;">{{ fatigue_score }}</span>
+            <span class="gauge-total" style="font-size: 11px; color: var(--muted-grey); display: block; margin-top: 2px;">/ 100</span>
+          </div>
+        </div>
+        <div class="fatigue-info">
+          {% if not latest_readiness %}
+          <div class="fatigue-status" style="border-radius: 4px; background: rgba(137, 137, 137, 0.08); border: 1px solid rgba(137, 137, 137, 0.2); font-size: 11px; padding: 4px 10px; color: var(--muted-grey);">No Data</div>
+          <h3 class="fatigue-msg">Log your readiness.</h3>
+          <p class="fatigue-desc" style="color: #52787c;">Please log your daily readiness to generate fatigue metrics.</p>
+          {% elif fatigue_score > 60 %}
+          <div class="fatigue-status" style="border-radius: 4px; background: rgba(242, 0, 0, 0.08); border: 1px solid rgba(242, 0, 0, 0.2); font-size: 11px; padding: 4px 10px; color: var(--brand-red);">High Fatigue</div>
+          <h3 class="fatigue-msg">Take it easy. Recovery focus.</h3>
+          <p class="fatigue-desc" style="color: #52787c;">You are showing signs of high systemic fatigue. Consider a deload or lighter session.</p>
+          {% elif fatigue_score > 30 %}
+          <div class="fatigue-status" style="border-radius: 4px; background: rgba(241, 161, 58, 0.08); border: 1px solid rgba(241, 161, 58, 0.2); font-size: 11px; padding: 4px 10px; color: #f1a13a;">Moderate Fatigue</div>
+          <h3 class="fatigue-msg">You're doing okay. Train smart.</h3>
+          <p class="fatigue-desc" style="color: #52787c;">Some residual fatigue from recent sessions. Monitor your warmup sets.</p>
+          {% else %}
+          <div class="fatigue-status" style="border-radius: 4px; background: rgba(105, 185, 100, 0.08); border: 1px solid rgba(105, 185, 100, 0.2); font-size: 11px; padding: 4px 10px; color: var(--success-green);">Low Fatigue</div>
+          <h3 class="fatigue-msg">You're recovered. Push today.</h3>
+          <p class="fatigue-desc" style="color: #52787c;">Nervous system and muscular load are both within healthy ranges. Good session ahead.</p>
+          {% endif %}
+          
+          <div class="metrics-grid">
+            <div class="metric-item">
+              <span class="metric-label">Muscular Load</span>
+              <span class="metric-val" style="font-size: 18px; font-weight: 700; {% if muscular_load > 60 %}color: var(--brand-red);{% elif muscular_load > 30 %}color: #f1a13a;{% endif %}">{{ muscular_load }}%</span>
+              <div class="progress-bar"><div class="progress-fill" style="width: {{ muscular_load }}%; {% if muscular_load > 60 %}background: var(--brand-red);{% elif muscular_load > 30 %}background: #f1a13a;{% endif %}"></div></div>
+            </div>
+            <div class="metric-item">
+              <span class="metric-label">CNS Stress</span>
+              <span class="metric-val" style="font-size: 18px; font-weight: 700; {% if cns_stress > 60 %}color: var(--brand-red);{% elif cns_stress > 30 %}color: #f1a13a;{% endif %}">{{ cns_stress }}%</span>
+              <div class="progress-bar"><div class="progress-fill" style="width: {{ cns_stress }}%; {% if cns_stress > 60 %}background: var(--brand-red);{% elif cns_stress > 30 %}background: #f1a13a;{% endif %}"></div></div>
+            </div>
+            <div class="metric-item">
+              <span class="metric-label">Volume Load</span>
+              <span class="metric-val" style="font-size: 18px; font-weight: 700;">{{ volume_load }}%</span>
+              <div class="progress-bar"><div class="progress-fill" style="width: {{ volume_load }}%;"></div></div>
+            </div>
+          </div>
+
+          <div class="fatigue-footer" style="margin-top: 20px; font-size: 11px; color: #4a6d71;">
+            Computed by <span style="font-family: var(--font-data);">FatigueModel</span> &middot; based on last 5 sessions
+          </div>
+        </div>
+      </div>
+    </div>
+{% endblock %}

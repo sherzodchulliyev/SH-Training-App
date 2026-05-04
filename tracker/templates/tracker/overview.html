@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Session History - Training App{% endblock %}
+
+{% block extra_css %}
+<style>
+  .page-header { margin-bottom: 32px; padding-top: 12px; }
+  .page-title { font-size: 28px; font-weight: 600; color: #fff; margin-bottom: 0; }
+  .page-subtitle { font-size: 14px; color: var(--muted-grey); margin-top: 10px; }
+
+  .sessions-list { display: flex; flex-direction: column; gap: 12px; }
+
+  .session-card {
+    background: var(--card-bg); border: 1px solid var(--border-color);
+    border-radius: 10px; padding: 18px 22px;
+    display: flex; align-items: center; justify-content: space-between;
+    text-decoration: none; color: inherit;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .session-card:hover { border-color: #2a4a49; background: #0d1e1f; }
+
+  .session-left { display: flex; align-items: center; gap: 16px; }
+
+  .session-date-badge {
+    width: 48px; height: 48px; border-radius: 8px;
+    background: #0a1415; border: 1px solid #162627;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .session-date-day { font-family: var(--font-data); font-size: 16px; font-weight: 700; color: #fff; }
+  .session-date-month { font-size: 9px; text-transform: uppercase; color: var(--muted-grey); letter-spacing: 0.05em; }
+
+  .session-info h3 { font-size: 14px; font-weight: 500; color: #d8efed; margin-bottom: 4px; }
+  .session-meta { font-size: 12px; color: #5a8a87; }
+
+  .session-right { display: flex; align-items: center; gap: 16px; }
+
+  .session-stat { text-align: center; min-width: 64px; }
+  .session-stat-value { font-family: var(--font-data); font-size: 14px; font-weight: 600; color: #e8f4f2; }
+  .session-stat-label { font-size: 9px; text-transform: uppercase; color: var(--muted-grey); letter-spacing: 0.05em; margin-top: 2px; }
+
+  .pr-badge {
+    background: #2a0000; color: var(--brand-red); padding: 3px 8px;
+    border-radius: 4px; font-size: 10px; font-weight: 600;
+    border: 1px solid #3a0000;
+  }
+
+  .empty-state { text-align: center; padding: 60px 20px; }
+  .empty-state h2 { font-size: 20px; color: #fff; margin-bottom: 12px; }
+  .empty-state p { font-size: 14px; color: var(--muted-grey); margin-bottom: 24px; }
+  .empty-state a {
+    display: inline-block; background: var(--brand-red); color: #fff;
+    padding: 12px 28px; border-radius: 8px; font-weight: 600; font-size: 14px;
+    text-decoration: none; transition: filter 0.2s;
+  }
+  .empty-state a:hover { filter: brightness(1.15); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 900px; margin: 0 auto;">
+  <div class="page-header">
+    <h1 class="page-title">Session History</h1>
+    <p class="page-subtitle">{{ total_count }} workout{{ total_count|pluralize }} logged</p>
+  </div>
+
+  {% if sessions %}
+  <div class="sessions-list">
+    {% for item in sessions %}
+    <a href="{% url 'tracker:session_detail' item.session.pk %}" class="session-card">
+      <div class="session-left">
+        <div class="session-date-badge">
+          <div class="session-date-day">{{ item.session.date|date:"d" }}</div>
+          <div class="session-date-month">{{ item.session.date|date:"M" }}</div>
+        </div>
+        <div class="session-info">
+          <h3>
+            {{ item.workout_name }}
+            {% if item.has_prs %}<span class="pr-badge">{{ item.pr_count }} PR{{ item.pr_count|pluralize }}</span>{% endif %}
+          </h3>
+          <div class="session-meta">
+            {{ item.exercise_count }} exercises · {{ item.total_sets }} sets
+            {% if item.session.duration_minutes %}· {{ item.session.duration_minutes }} min{% endif %}
+          </div>
+        </div>
+      </div>
+      <div class="session-right">
+        <div class="session-stat">
+          <div class="session-stat-value">{{ item.total_volume|floatformat:0 }}</div>
+          <div class="session-stat-label">kg volume</div>
+        </div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <h2>No sessions logged yet</h2>
+    <p>Head to your program and log your first workout to start tracking progress.</p>
+    <a href="{% url 'programs:my_program' %}">Go to My Program →</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

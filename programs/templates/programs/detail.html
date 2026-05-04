@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ training_block.name }} - Training App{% endblock %}
+
+{% block extra_css %}
+<style>
+    .detail-container {
+        max-width: 1000px;
+        margin: 0 auto;
+    }
+
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--muted-grey);
+        text-decoration: none;
+        font-size: 13px;
+        margin-bottom: 24px;
+        transition: color 0.2s;
+    }
+
+    .back-link:hover { color: #fff; }
+
+    .block-header-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: var(--card-radius);
+        padding: 24px;
+        margin-bottom: 24px;
+    }
+
+    .block-badges {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 12px;
+    }
+
+    .badge {
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 10px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .badge-goal { background: #2a0000; color: var(--brand-red); border: 1px solid #3a0000; }
+    .badge-status { background: #1a2f30; color: #898989; border: 1px solid #2a4a49; }
+
+    .block-name {
+        font-size: 24px;
+        font-weight: 600;
+        color: #fff;
+        margin-bottom: 8px;
+    }
+
+    .block-meta {
+        display: flex;
+        gap: 16px;
+        font-size: 12px;
+        color: var(--muted-grey);
+    }
+
+    .week-section {
+        margin-bottom: 24px;
+    }
+
+    .week-title {
+        font-size: 14px;
+        font-weight: 600;
+        color: #fff;
+        margin-bottom: 12px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .workout-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 12px;
+    }
+
+    .workout-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+        padding: 16px;
+        transition: all 0.2s;
+        text-decoration: none;
+        display: block;
+    }
+
+    .workout-card:hover {
+        border-color: rgba(242, 0, 0, 0.3);
+    }
+
+    .workout-card-name {
+        font-size: 14px;
+        font-weight: 600;
+        color: #d8efed;
+        margin-bottom: 4px;
+    }
+
+    .workout-card-meta {
+        font-size: 11px;
+        color: #3d6b68;
+    }
+
+    .workout-card-day {
+        font-family: var(--font-data);
+        font-size: 10px;
+        color: var(--muted-grey);
+        margin-top: 8px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="detail-container">
+    <a href="{% url 'programs:archive' %}" class="back-link">← Back to Archive</a>
+
+    <div class="block-header-card">
+        <div class="block-badges">
+            <span class="badge badge-goal">{{ training_block.get_goal_display }}</span>
+            <span class="badge badge-status">{{ training_block.get_status_display }}</span>
+        </div>
+        <h1 class="block-name">{{ training_block.name }}</h1>
+        <div class="block-meta">
+            <span>{{ training_block.start_date|date:"M d" }} → {{ training_block.end_date|date:"M d, Y" }}</span>
+            <span>{{ training_block.duration_weeks }} weeks</span>
+            <span>{{ training_block.split_type }}</span>
+            <span>{{ training_block.generated_by }}</span>
+        </div>
+    </div>
+
+    {% regroup workouts by week_number as week_list %}
+    {% for week in week_list %}
+    <div class="week-section">
+        <div class="week-title">Week {{ week.grouper }}{% if week.grouper == training_block.deload_week %} — Deload{% endif %}</div>
+        <div class="workout-list">
+            {% for w in week.list %}
+            <a href="{% url 'programs:workout_detail' w.pk %}" class="workout-card">
+                <div class="workout-card-name">{{ w.name }}</div>
+                <div class="workout-card-meta">{{ w.get_exercise_count }} exercises · ~{{ w.estimated_duration }} min</div>
+                <div class="workout-card-day">{{ w.get_day_name }} · Day {{ w.order_in_week }}</div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,264 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Training App{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --main-bg: #0a1415;
+      --card-bg: #0f1d1e;
+      --success-green: #69b964;
+      --muted-grey: #898989;
+      --brand-red: #f20000;
+      --text-primary: #ffffff;
+      --border-color: #1e3336;
+      --sidebar-width: 260px;
+      --font-primary: 'Inter', sans-serif;
+      --font-data: 'Roboto Mono', monospace;
+      --card-radius: 12px;
+      --transition: all 0.2s ease;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-primary);
+      background-color: var(--main-bg);
+      color: var(--text-primary);
+      display: flex;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* --- Sidebar --- */
+    aside.sidebar {
+      width: var(--sidebar-width);
+      background-color: var(--main-bg);
+      border-right: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      height: 100vh;
+      z-index: 100;
+    }
+
+    .sidebar-logo {
+      padding: 32px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sidebar-logo img {
+      height: 120px;
+      width: auto;
+    }
+
+    .sidebar-nav {
+      flex: 1;
+      padding: 0 16px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      color: var(--muted-grey);
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: 500;
+      border-radius: 8px;
+      margin-bottom: 4px;
+      transition: var(--transition);
+    }
+
+    .nav-item:hover {
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-primary);
+    }
+
+    .nav-item.active {
+      color: var(--brand-red);
+    }
+
+    .nav-item svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+    }
+
+    .nav-item.active svg {
+      stroke: var(--brand-red);
+    }
+
+    .sidebar-user {
+      padding: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      overflow: hidden;
+      flex: 1;
+    }
+
+    .user-avatar {
+      width: 32px;
+      height: 32px;
+      background: #1e3336;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted-grey);
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .user-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .user-text {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .user-name {
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: #fff;
+      line-height: 1.2;
+    }
+
+    .user-email {
+      font-size: 11px;
+      color: var(--muted-grey);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.2;
+    }
+
+    .logout-btn {
+      color: var(--muted-grey);
+      text-decoration: none;
+      transition: var(--transition);
+      flex-shrink: 0;
+      margin-left: 8px;
+    }
+
+    .logout-btn:hover {
+      color: var(--brand-red);
+    }
+
+    /* --- Main Content --- */
+    main.content {
+      margin-left: var(--sidebar-width);
+      flex: 1;
+      padding: 40px 60px;
+      width: calc(100% - var(--sidebar-width));
+    }
+
+    @media (max-width: 1024px) {
+      main.content { padding: 32px; }
+    }
+
+    @media (max-width: 768px) {
+      aside.sidebar { width: 70px; }
+      .sidebar-logo img, .nav-item span, .user-name, .sidebar-user .user-info span {
+        display: none;
+      }
+      .sidebar-logo { padding: 20px 0; }
+      .sidebar-logo img { height: 40px; }
+      main.content { margin-left: 70px; width: calc(100% - 70px); }
+      .sidebar-user { justify-content: center; padding: 20px 0; }
+      .logout-btn { margin-left: 0; }
+    }
+
+    {% block extra_css %}{% endblock %}
+  </style>
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <img src="{% static 'programs/logo_extended.png' %}" alt="Training App">
+    </div>
+
+    <nav class="sidebar-nav">
+      {% with url_name=request.resolver_match.url_name %}
+      <a href="{% url 'programs:dashboard' %}" class="nav-item {% if url_name == 'dashboard' %}active{% endif %}">
+        <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+        <span>Home</span>
+      </a>
+      <a href="{% url 'programs:my_program' %}" class="nav-item {% if url_name == 'my_program' %}active{% endif %}">
+        <svg viewBox="0 0 24 24"><path d="m6.5 6.5 11 11"/><path d="m21 21-1-1"/><path d="m3 3 1 1"/><path d="m18 22 4-4"/><path d="m2 6 4-4"/><path d="m3 10 7-7"/><path d="m14 21 7-7"/></svg>
+        <span>My Program</span>
+      </a>
+      <a href="{% url 'programs:log_workout' %}" class="nav-item {% if url_name == 'log_workout' %}active{% endif %}">
+        <svg viewBox="0 0 24 24"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+        <span>Log Workout</span>
+      </a>
+      <a href="{% url 'tracker:progress' %}" class="nav-item {% if url_name == 'progress' %}active{% endif %}">
+        <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+        <span>Track Progress</span>
+      </a>
+      <a href="{% url 'adjustments:overview' %}" class="nav-item {% if url_name == 'overview' %}active{% endif %}">
+        <svg viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg>
+        <span>Adjustments</span>
+      </a>
+      <a href="{% url 'athletes:profile' %}" class="nav-item {% if url_name == 'profile' %}active{% endif %}">
+        <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+        <span>Profile</span>
+      </a>
+      {% endwith %}
+    </nav>
+
+    <div class="sidebar-user">
+      <a href="{% url 'athletes:profile' %}" class="user-info" style="text-decoration: none; cursor: pointer;">
+        <div class="user-avatar">
+          {% if request.user.athlete.profile_picture %}
+            <img src="{{ request.user.athlete.profile_picture.url }}" alt="Profile">
+          {% else %}
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+          {% endif %}
+        </div>
+        <div class="user-text">
+          <span class="user-name">{{ request.user.get_full_name|default:request.user.username }}</span>
+          <span class="user-email">{{ request.user.email }}</span>
+        </div>
+      </a>
+      <a href="{% url 'account_logout' %}" class="logout-btn">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="content">
+    {% block content %}{% endblock %}
+  </main>
+
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

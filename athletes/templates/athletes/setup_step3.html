@@ -1,0 +1,161 @@
+{% extends 'athletes/base_setup.html' %}
+
+{% block extra_css %}
+    .freq-section {
+      width: 100%;
+      max-width: 600px;
+      margin-bottom: 40px;
+    }
+    .freq-title {
+      font-size: 14px;
+      color: var(--text-primary);
+      margin-bottom: 16px;
+    }
+    .freq-grid {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 12px;
+    }
+    .freq-card {
+      flex: 1;
+      background: var(--box-color);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 20px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+    .freq-card:hover {
+      border-color: var(--card-hover-border);
+    }
+    input[type="radio"]:checked + .freq-card {
+      border-color: var(--accent-color);
+      box-shadow: 0 0 15px rgba(242, 0, 0, 0.1);
+    }
+    .freq-number {
+      font-family: 'Roboto Mono', monospace;
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    input[type="radio"]:checked + .freq-card .freq-number {
+      color: var(--accent-color);
+    }
+    .freq-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .freq-note {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    /* Red checkmark for active */
+    .checkmark {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 16px;
+      height: 16px;
+      background: var(--accent-color);
+      border-radius: 50%;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .checkmark::after {
+      content: '';
+      width: 4px;
+      height: 8px;
+      border: solid white;
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+      margin-top: -2px;
+    }
+    input[type="radio"]:checked + .freq-card .checkmark {
+      display: flex;
+    }
+    
+    @media (max-width: 768px) {
+      .freq-grid {
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+      }
+      .freq-card {
+        width: 80px;
+        padding: 12px 0;
+      }
+      .freq-number {
+        font-size: 20px;
+      }
+    }
+{% endblock %}
+
+{% block content %}
+<section class="step-section">
+    <h1 class="page-title">Training Frequency</h1>
+    
+    <form method="post" id="step-form" style="width: 100%; display: flex; flex-direction: column; align-items: center;">
+      {% csrf_token %}
+      
+      <div class="freq-section">
+        <div class="freq-title">Days per week</div>
+        <div class="freq-grid">
+          {% for value, label in form.fields.days_per_week.choices %}
+          <label style="flex: 1;">
+            <input type="radio" name="days_per_week" value="{{ value }}" required {% if form.days_per_week.value|stringformat:"s" == value|stringformat:"s" %}checked{% endif %}>
+            <div class="freq-card">
+              <div class="checkmark"></div>
+              <div class="freq-number">{{ value }}</div>
+              <div class="freq-label">Days</div>
+            </div>
+          </label>
+          {% endfor %}
+        </div>
+        <div class="freq-note">We'll distribute your workouts across the week with built-in rest days for recovery.</div>
+      </div>
+
+      <div class="freq-section">
+        <div class="freq-title">Session duration</div>
+        <div class="freq-grid">
+          {% for value, label in form.fields.session_duration.choices %}
+          <label style="flex: 1;">
+            <input type="radio" name="session_duration" value="{{ value }}" required {% if form.session_duration.value|stringformat:"s" == value|stringformat:"s" %}checked{% endif %}>
+            <div class="freq-card">
+              <div class="checkmark"></div>
+              <div class="freq-number">{% if value == 60 %}60+{% else %}{{ value }}{% endif %}</div>
+              <div class="freq-label">Minutes</div>
+            </div>
+          </label>
+          {% endfor %}
+        </div>
+        <div class="freq-note">This determines exercise volume per session. You can adjust this later in your profile.</div>
+      </div>
+
+      <div class="footer-actions">
+        <a href="{% url 'athletes:profile_setup_step' 2 %}" class="btn btn-secondary">Back</a>
+        <button type="submit" class="btn btn-primary" id="continue-btn" disabled>Continue</button>
+      </div>
+    </form>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const form = document.getElementById('step-form');
+  const btn = document.getElementById('continue-btn');
+  
+  form.addEventListener('change', () => {
+    btn.disabled = !form.checkValidity();
+  });
+  
+  if (form.checkValidity()) {
+      btn.disabled = false;
+  }
+</script>
+{% endblock %}

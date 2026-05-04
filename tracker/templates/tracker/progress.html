@@ -1,0 +1,290 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Track Progress - Training App{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* Use design tokens matching base.html */
+  .page-header { margin-bottom: 42px; padding-top: 12px; }
+  .page-title { font-size: 28px; font-weight: 600; color: #fff; margin-bottom: 0; }
+  .page-subtitle { font-size: 14px; color: var(--muted-grey); margin-top: 10px; margin-bottom: 32px; }
+  
+  .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 36px; }
+  .stat-card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 10px; padding: 16px 18px; }
+  .stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted-grey); margin-bottom: 8px; }
+  .stat-value { font-family: var(--font-data); font-size: 26px; font-weight: 700; color: #e8f4f2; margin-bottom: 4px; }
+  .stat-value.red { color: var(--brand-red); }
+  .stat-value.green { color: var(--success-green); }
+  .stat-value.amber { color: #d4881a; }
+  .stat-sub { font-size: 12px; color: #3d6b68; }
+  
+  .charts-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; margin-bottom: 36px; }
+  .chart-card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 10px; padding: 20px; }
+  .chart-header { margin-bottom: 16px; }
+  .chart-title { font-size: 14px; font-weight: 500; color: #c8dedd; margin-bottom: 4px; }
+  .chart-subtitle { font-size: 12px; color: var(--muted-grey); }
+  
+  .full-width-chart { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 10px; padding: 20px; margin-bottom: 36px; }
+  
+  .records-section { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 10px; padding: 20px; margin-bottom: 36px; }
+  .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .section-title { font-size: 14px; font-weight: 500; color: #c8dedd; }
+  .view-all { font-size: 12px; color: #5a8a87; text-decoration: underline; cursor: pointer; }
+  .view-all:hover { color: #7aa8a5; }
+  
+  .records-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .record-item { background: #0a1415; border-radius: 8px; padding: 14px 16px; border: 1px solid #162627; }
+  .record-exercise { font-size: 12px; font-weight: 500; color: #c8dedd; margin-bottom: 6px; }
+  .record-value { font-family: var(--font-data); font-size: 18px; font-weight: 700; color: var(--brand-red); margin-bottom: 4px; }
+  .record-date { font-size: 11px; color: #2a4a49; }
+  
+  .timeline-section { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 10px; padding: 20px; }
+  .timeline-item { display: flex; gap: 14px; padding: 12px 0; border-bottom: 1px solid #162627; }
+  .timeline-item:last-child { border-bottom: none; }
+  .timeline-date { min-width: 70px; font-family: var(--font-data); font-size: 11px; color: var(--muted-grey); }
+  .timeline-content { flex: 1; }
+  .timeline-title { font-size: 13px; font-weight: 500; color: #c8dedd; margin-bottom: 3px; }
+  .timeline-detail { font-size: 12px; color: #5a8a87; }
+  .timeline-badge { display: inline-block; padding: 2px 7px; border-radius: 4px; font-size: 10px; font-weight: 500; margin-left: 8px; }
+  .badge-complete { background: #0d2e1a; color: var(--success-green); }
+  .badge-pr { background: #2a0000; color: var(--brand-red); }
+  .badge-volume { background: #001a2a; color: #4a9fd4; }
+
+  .empty-state { text-align: center; padding: 60px 20px; }
+  .empty-state h2 { font-size: 20px; color: #fff; margin-bottom: 12px; }
+  .empty-state p { font-size: 14px; color: var(--muted-grey); margin-bottom: 24px; }
+  .empty-state a {
+    display: inline-block; background: var(--brand-red); color: #fff;
+    padding: 12px 28px; border-radius: 8px; font-weight: 600; font-size: 14px;
+    text-decoration: none; transition: filter 0.2s;
+  }
+  .empty-state a:hover { filter: brightness(1.15); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 1100px; margin: 0 auto;">
+  <div class="page-header">
+    <h1 class="page-title">Track progress</h1>
+    <p class="page-subtitle">Your training performance over time · Last updated today</p>
+  </div>
+
+  {% if has_data %}
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-label">Total workouts</div>
+      <div class="stat-value">{{ total_workouts }}</div>
+      <div class="stat-sub">+{{ this_week_count }} this week</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Current streak</div>
+      <div class="stat-value green">{{ current_streak }}</div>
+      <div class="stat-sub">days in a row</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Total volume</div>
+      <div class="stat-value">{{ total_volume_display }}</div>
+      <div class="stat-sub">kg lifted all-time</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Avg. weekly vol.</div>
+      <div class="stat-value amber">{{ avg_weekly_volume_display }}</div>
+      <div class="stat-sub">kg per week</div>
+    </div>
+  </div>
+
+  <div class="charts-grid">
+    <div class="chart-card">
+      <div class="chart-header">
+        <div class="chart-title">Weekly volume trend</div>
+        <div class="chart-subtitle">Total weight lifted per week over the last 8 weeks</div>
+      </div>
+      <div style="position: relative; height: 240px;">
+        <canvas id="volumeChart"></canvas>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-header">
+        <div class="chart-title">Completion rate</div>
+        <div class="chart-subtitle">Completed vs missed sessions</div>
+      </div>
+      <div style="position: relative; height: 240px; display: flex; align-items: center; justify-content: center;">
+        <canvas id="completionChart"></canvas>
+        <div style="position: absolute; font-family: var(--font-data); font-size: 26px; font-weight: 700; color: #fff; pointer-events: none; top: 50%; left: 50%; transform: translate(-50%, -50%);">{{ completion_pct }}%</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="full-width-chart">
+    <div class="chart-header">
+      <div class="chart-title">Exercise progression — Major lifts</div>
+      <div class="chart-subtitle">Weight progression over the last 12 weeks</div>
+    </div>
+    <div style="position: relative; height: 280px;">
+      <canvas id="progressionChart"></canvas>
+    </div>
+  </div>
+
+  {% if personal_records %}
+  <div class="records-section">
+    <div class="section-header">
+      <div class="section-title">Personal records</div>
+    </div>
+    <div class="records-grid">
+      {% for pr in personal_records %}
+      <div class="record-item">
+        <div class="record-exercise">{{ pr.exercise.name }}</div>
+        <div class="record-value">{{ pr.get_display }}</div>
+        <div class="record-date">
+          {% if pr.session %}
+            Set {{ pr.date|timesince }} ago
+            {% if pr.session.workout %}· Week {{ pr.session.workout.week_number }}{% endif %}
+          {% else %}
+            {{ pr.date }}
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  {% if timeline_entries %}
+  <div class="timeline-section">
+    <div class="section-header">
+      <div class="section-title">Recent activity</div>
+    </div>
+    <div class="records-timeline">
+      {% for entry in timeline_entries %}
+      <div class="timeline-item">
+        <div class="timeline-date">{{ entry.relative_date }}</div>
+        <div class="timeline-content">
+          <div class="timeline-title">
+            {{ entry.workout_name }}{% if entry.week_number %} — Week {{ entry.week_number }}{% endif %}
+            {% if entry.session.completed %}<span class="timeline-badge badge-complete">Completed</span>{% endif %}
+            {% if entry.has_prs %}<span class="timeline-badge badge-pr">PR</span>{% endif %}
+          </div>
+          <div class="timeline-detail">
+            {{ entry.exercise_count }} exercises · {{ entry.total_volume|floatformat:0 }} kg volume
+            {% if entry.duration %}· {{ entry.duration }} min{% endif %}
+            {% for pr in entry.prs %}· New PR: {{ pr.exercise.name }} {{ pr.weight }}kg{% endfor %}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  {% else %}
+  <!-- Empty state when no workouts logged yet -->
+  <div class="empty-state">
+    <h2>No workouts logged yet</h2>
+    <p>Start logging workouts to see your progress, personal records, and training trends here.</p>
+    <a href="{% url 'programs:my_program' %}">Go to My Program →</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if has_data %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+  // Volume Trend Chart
+  new Chart(document.getElementById('volumeChart'), {
+    type: 'line',
+    data: {
+      labels: {{ volume_labels|safe }},
+      datasets: [{
+        label: 'Volume (kg)',
+        data: {{ volume_data|safe }},
+        borderColor: '#f20000',
+        backgroundColor: 'rgba(242, 0, 0, 0.1)',
+        fill: true,
+        tension: 0.3,
+        pointRadius: 4,
+        pointBackgroundColor: '#f20000'
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false }
+      },
+      scales: {
+        y: {
+          beginAtZero: false,
+          min: {{ volume_min|safe }},
+          grid: { color: '#162627' },
+          ticks: { color: '#898989', callback: function(value) { return (value/1000).toFixed(0) + 'k'; } }
+        },
+        x: {
+          grid: { display: false },
+          ticks: { color: '#898989' }
+        }
+      }
+    }
+  });
+
+  // Completion Doughnut
+  new Chart(document.getElementById('completionChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Completed', 'Missed'],
+      datasets: [{
+        data: [{{ completed_count }}, {{ missed_count }}],
+        backgroundColor: ['#69b964', '#f20000'],
+        borderWidth: 0
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: '70%',
+      plugins: {
+        legend: { display: false }
+      }
+    }
+  });
+
+  // Progression Multi-line Chart
+  const progressionDatasets = {{ progression_datasets|safe }};
+  if (progressionDatasets.length > 0) {
+    new Chart(document.getElementById('progressionChart'), {
+      type: 'line',
+      data: {
+        labels: {{ progression_labels|safe }},
+        datasets: progressionDatasets
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            display: true,
+            position: 'top',
+            labels: { color: '#898989', usePointStyle: true, pointStyle: 'circle', padding: 16 }
+          }
+        },
+        scales: {
+          y: {
+            beginAtZero: false,
+            min: {{ progression_min|safe }},
+            grid: { color: '#162627' },
+            ticks: { color: '#898989', callback: function(value) { return value + ' kg'; } }
+          },
+          x: {
+            grid: { display: false },
+            ticks: { color: '#898989' }
+          }
+        }
+      }
+    });
+  }
+</script>
+{% endif %}
+{% endblock %}
